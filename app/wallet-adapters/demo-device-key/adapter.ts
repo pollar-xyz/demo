@@ -120,6 +120,48 @@ export function discardPendingKey(): void {
   });
 }
 
+// ─── handover of a Pollar wallet ─────────────────────────────────────────────
+//
+// A wallet Pollar holds (email or social login) can be handed to a key of the
+// user's own, same G... address (POST /v3/wallet/signer/build + submit). The
+// new key waits here until the ledger shows it in control; then it becomes the
+// Demo key's account, so the next login goes through this adapter.
+
+const HANDOVER_KEY = "pollar-demo-device-key-handover";
+
+export type Handover = { accountAddress: string; key: DemoKey };
+
+export function readHandover(): Handover | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(HANDOVER_KEY);
+    return raw ? (JSON.parse(raw) as Handover) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveHandover(handover: Handover): void {
+  localStorage.setItem(HANDOVER_KEY, JSON.stringify(handover));
+}
+
+export function clearHandover(): void {
+  localStorage.removeItem(HANDOVER_KEY);
+}
+
+// The handover landed: the Demo key signs for that account from now on. It
+// replaces whatever account the Demo key held on this device.
+export function adoptHandover(): void {
+  const handover = readHandover();
+  if (!handover) return;
+  writeKeyStore({
+    accountAddress: handover.accountAddress,
+    activeSecret: handover.key.secret,
+    history: [],
+  });
+  clearHandover();
+}
+
 // ─── adapter ─────────────────────────────────────────────────────────────────
 
 export class DemoDeviceKeyAdapter implements WalletAdapter {

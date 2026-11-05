@@ -8,21 +8,28 @@
 // Runs only with the Demo key adapter (app/wallet-adapters/demo-device-key):
 // the kit wallets and Freighter can only sign with their master key, so after
 // the rotation they would lose the account.
+//
+// Logged in with a wallet Pollar holds (email, social), the page instead hands
+// that wallet to a new Demo key (v3 build + submit), and the next login goes
+// through Demo key on the same user.
 
 import type { AuthState, PollarClient } from "@pollar/core";
 import { usePollar } from "@pollar/react";
-import { Networks } from "@stellar/stellar-sdk";
+import { Keypair, Networks } from "@stellar/stellar-sdk";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/app/_i18n/LanguageProvider";
 import {
   activePublicKey,
+  adoptHandover,
   DEMO_DEVICE_KEY_ID,
   type DemoKeyStore,
   demoDeviceKeyAdapter,
   discardPendingKey,
   newDemoKey,
   promotePendingKey,
+  readHandover,
   readKeyStore,
+  saveHandover,
   setPendingKey,
 } from "@/app/wallet-adapters/demo-device-key/adapter";
 
@@ -31,7 +38,8 @@ const LOGIN_TIMEOUT_MS = 60_000;
 // POST /wallet/signer/build accepts up to 3 signers to remove.
 const MAX_REMOVE_SIGNERS = 3;
 
-type StepKey = "status" | "create" | "rotate" | "newLogin" | "oldLogin";
+type StepKey =
+  "status" | "create" | "rotate" | "newLogin" | "oldLogin" | "handover";
 
 type HorizonSigner = { key: string; weight: number; type: string };
 
@@ -62,6 +70,7 @@ type SignerBuildApi = {
         signerWeight: number;
         masterWeight: number;
         removeSigners: string[];
+        signerProof?: string;
       };
     },
   ): Promise<{
@@ -71,7 +80,31 @@ type SignerBuildApi = {
     error?: ApiError;
     response: Response;
   }>;
+  POST(
+    path: "/wallet/signer/submit",
+    init: { body: { signedXdr: string } },
+  ): Promise<{
+    data?: {
+      content?: { hash: string; status: string; released: boolean };
+    };
+    error?: ApiError;
+    response: Response;
+  }>;
 };
+
+// The new key's SEP-53 signature of the message v3 asks for before it hands a
+// Pollar wallet to that key: proof the key exists and signs.
+async function rotationProof(
+  key: Keypair,
+  account: string,
+  signer: string,
+): Promise<string> {
+  const message = `Pollar signer rotation\nAccount: ${account}\nSigner: ${signer}`;
+  const bytes = new TextEncoder().encode(`Stellar Signed Message:\n${message}`);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const signature = key.sign(digest as unknown as Buffer);
+  return btoa(String.fromCharCode(...signature));
+}
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -241,6 +274,7 @@ export default function SignerRotationPage() {
     rotate: null,
     newLogin: null,
     oldLogin: null,
+    handover: null,
   });
   const [busy, setBusy] = useState<StepKey | null>(null);
   const [oldKey, setOldKey] = useState<string>("");
@@ -253,6 +287,8 @@ export default function SignerRotationPage() {
   // behind the session can be read straight from the client.
   const walletType = isAuthenticated ? getClient().getWalletType() : null;
   const isDemo = walletType === DEMO_DEVICE_KEY_ID;
+  const pollarWallet = isAuthenticated ? getClient().getWallet() : null;
+  const isPollarWallet = pollarWallet?.custody === "internal";
 
   const setResult = (step: StepKey, value: unknown) =>
     setResults((prev) => ({
@@ -462,6 +498,89 @@ export default function SignerRotationPage() {
       };
     });
 
+  // ── hand a Pollar wallet to a new Demo key ───────────────────────────────
+  const handOver = () =>
+    runStep("handover", async () => {
+      const client = getClient();
+      const wallet = client.getWallet();
+      if (wallet?.custody !== "internal")
+        return { error: s.handover.notInternal };
+      const accountAddress = wallet.address;
+
+      // A key from an earlier attempt on this wallet is reused: its rotation
+      // may still land.
+      const saved = readHandover();
+      const handover =
+        saved?.accountAddress === accountAddress
+          ? saved
+          : { accountAddress, key: newDemoKey() };
+      saveHandover(handover);
+      const signer = handover.key.publicKey;
+
+      const api = (client as unknown as { _api: SignerBuildApi })._api;
+      const body = {
+        signer,
+        signerWeight: 1,
+        masterWeight: 0,
+        removeSigners: [],
+        signerProof: await rotationProof(
+          Keypair.fromSecret(handover.key.secret),
+          accountAddress,
+          signer,
+        ),
+      };
+      const build = await api.POST("/wallet/signer/build", { body });
+      const built = build.data?.content;
+      let submit: unknown = null;
+      if (built?.sponsorSignedXdr) {
+        const sent = await api.POST("/wallet/signer/submit", {
+          body: { signedXdr: built.sponsorSignedXdr },
+        });
+        submit = sent.data?.content ?? {
+          error: sent.error,
+          status: sent.response.status,
+        };
+      }
+
+      // The ledger decides: the key is adopted only once it controls the account.
+      const after = await loadAccount(accountAddress);
+      const landed = hasSigner(after, signer);
+      if (landed) adoptHandover();
+      if (!built && build.error?.code !== "SIGNER_ROTATION_DONE") {
+        const code = build.error?.code as keyof typeof s.errors | undefined;
+        return {
+          message: (code ? s.errors[code] : undefined) ?? s.unknownError,
+          status: build.response.status,
+          error: build.error,
+          landed,
+        };
+      }
+      return {
+        build: built
+          ? { hash: built.hash, expiresAt: built.expiresAt }
+          : build.error,
+        submit,
+        landed,
+        signers: after.exists ? after.signers : [],
+      };
+    });
+
+  const loginAfterHandover = () =>
+    runStep("newLogin", async () => {
+      const client = getClient();
+      const store = readKeyStore();
+      if (!store || readHandover()) return { error: s.handover.notLanded };
+      const userBefore = userIdOf(client.getAuthState());
+      await client.logout();
+      const state = await loginAndWait(client);
+      return {
+        signedWith: activePublicKey(store),
+        login: describeAuth(state),
+        userBefore,
+        sameUser: userBefore !== null && userIdOf(state) === userBefore,
+      };
+    });
+
   // ── render ───────────────────────────────────────────────────────────────
 
   const header = (
@@ -479,6 +598,45 @@ export default function SignerRotationPage() {
         {header}
         <Card title={s.testnetOnlyTitle} desc={s.testnetOnlyBody}>
           {null}
+        </Card>
+      </div>
+    );
+  }
+
+  if (!isDemo && !flowRunning && isPollarWallet) {
+    const pending = readHandover();
+    return (
+      <div className="w-full max-w-3xl space-y-6">
+        {header}
+        <Card title={s.handover.title} desc={s.handover.desc}>
+          <div className="space-y-1.5 rounded-xl border border-border bg-surface p-3">
+            <Field label={s.handover.address} value={pollarWallet.address} />
+            {pending?.accountAddress === pollarWallet.address && (
+              <Field
+                label={s.handover.pendingKey}
+                value={pending.key.publicKey}
+              />
+            )}
+          </div>
+          <ol className="space-y-1.5">
+            {s.handover.steps.map((step, i) => (
+              <li
+                key={i}
+                className="flex gap-2 text-xs text-muted leading-relaxed"
+              >
+                <span className="font-mono text-muted-light">{i + 1}.</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <Button primary disabled={busy !== null} onClick={handOver}>
+            {s.handover.rotateBtn}
+          </Button>
+          <Result title={s.resultTitle} value={results.handover} />
+          <Button disabled={busy !== null} onClick={loginAfterHandover}>
+            {s.handover.loginBtn}
+          </Button>
+          <Result title={s.resultTitle} value={results.newLogin} />
         </Card>
       </div>
     );

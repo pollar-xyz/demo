@@ -85,8 +85,27 @@ export const signerRotationEn = {
         "A rotation was already built and not submitted. It expires 5 minutes after the build: wait and try again.",
       SIGNER_ROTATION_INVALID:
         "The server rejected the rotation. See details below.",
+      SIGNER_ROTATION_DONE:
+        "This wallet was already handed to your key: log in with it.",
     },
     unknownError: "The request failed.",
+
+    handover: {
+      title: "Hand this Pollar wallet to your own key",
+      desc: "You are logged in with a wallet Pollar holds. The rotation hands it to a new key kept by the Demo key adapter: same G... address, same Pollar user. Afterwards you log in with Demo key and Pollar no longer signs for it.",
+      address: "Wallet address",
+      pendingKey: "New key (waiting for the ledger)",
+      steps: [
+        "In Treasury > Sponsorship, turn on Sponsor signer rotations. Include external wallets is not needed for this.",
+        "In Users > Accounts, open the row menu (...) of this user and pick Allow rotation to the user's own key.",
+        "Rotate: the page creates the key, signs the proof with it, builds the rotation (POST /v3/wallet/signer/build) and submits it (POST /v3/wallet/signer/submit).",
+        "Log in with the new key: it must land on the same user, with the same balance and history.",
+      ],
+      rotateBtn: "Rotate to a new key",
+      loginBtn: "Log out and log in with the new key",
+      notInternal: "This session has no wallet Pollar holds.",
+      notLanded: "The rotation has not landed yet: rotate first.",
+    },
   },
 };
 
@@ -169,8 +188,27 @@ export const signerRotationEs: SignerRotationStrings = {
         "Ya hay una rotación construida sin enviar. Vence 5 minutos después de construirla: espera y vuelve a intentar.",
       SIGNER_ROTATION_INVALID:
         "El servidor rechazó la rotación. Mira los detalles abajo.",
+      SIGNER_ROTATION_DONE:
+        "Esta billetera ya se entregó a tu clave: entra con ella.",
     },
     unknownError: "La solicitud falló.",
+
+    handover: {
+      title: "Entregar esta billetera de Pollar a tu propia clave",
+      desc: "Entraste con una billetera que custodia Pollar. La rotación la entrega a una clave nueva que guarda el adaptador Demo key: misma dirección G..., mismo usuario de Pollar. Después entras con Demo key y Pollar ya no firma por ella.",
+      address: "Dirección de la billetera",
+      pendingKey: "Clave nueva (esperando el ledger)",
+      steps: [
+        "En Treasury > Sponsorship, activa Sponsor signer rotations. Include external wallets no hace falta para esto.",
+        "En Users > Accounts, abre el menú (...) de este usuario y elige Allow rotation to the user's own key.",
+        "Rotar: la página crea la clave, firma la prueba con ella, arma la rotación (POST /v3/wallet/signer/build) y la envía (POST /v3/wallet/signer/submit).",
+        "Entrar con la clave nueva: tiene que caer en el mismo usuario, con el mismo saldo e historial.",
+      ],
+      rotateBtn: "Rotar a una clave nueva",
+      loginBtn: "Salir y entrar con la clave nueva",
+      notInternal: "Esta sesión no tiene una billetera que custodie Pollar.",
+      notLanded: "La rotación todavía no entró en el ledger: rota primero.",
+    },
   },
 };
 
@@ -251,7 +289,26 @@ export const signerRotationPt: SignerRotationStrings = {
         "Já existe uma rotação construída e não enviada. Ela expira 5 minutos após a construção: espere e tente de novo.",
       SIGNER_ROTATION_INVALID:
         "O servidor rejeitou a rotação. Veja os detalhes abaixo.",
+      SIGNER_ROTATION_DONE:
+        "Esta carteira já foi entregue à sua chave: entre com ela.",
     },
     unknownError: "A requisição falhou.",
+
+    handover: {
+      title: "Entregar esta carteira da Pollar para a sua própria chave",
+      desc: "Você entrou com uma carteira que a Pollar custodia. A rotação a entrega para uma chave nova guardada pelo adaptador Demo key: mesmo endereço G..., mesmo usuário da Pollar. Depois você entra com Demo key e a Pollar não assina mais por ela.",
+      address: "Endereço da carteira",
+      pendingKey: "Chave nova (aguardando o ledger)",
+      steps: [
+        "Em Treasury > Sponsorship, ative Sponsor signer rotations. Include external wallets não é necessário para isto.",
+        "Em Users > Accounts, abra o menu (...) deste usuário e escolha Allow rotation to the user's own key.",
+        "Rotacionar: a página cria a chave, assina a prova com ela, monta a rotação (POST /v3/wallet/signer/build) e a envia (POST /v3/wallet/signer/submit).",
+        "Entrar com a chave nova: deve cair no mesmo usuário, com o mesmo saldo e histórico.",
+      ],
+      rotateBtn: "Rotacionar para uma chave nova",
+      loginBtn: "Sair e entrar com a chave nova",
+      notInternal: "Esta sessão não tem uma carteira custodiada pela Pollar.",
+      notLanded: "A rotação ainda não entrou no ledger: rotacione primeiro.",
+    },
   },
 };
