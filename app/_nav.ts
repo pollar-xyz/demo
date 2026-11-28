@@ -1,4 +1,5 @@
 import type { Dictionary } from "./_i18n/translations";
+import type { LogoChain } from "./_components/ChainLogo";
 import type { LabGroupKey, LabUnlockState } from "./_labGate";
 
 // Tab labels resolve against t.nav[...]; exclude the nested `groups` object.
@@ -13,11 +14,7 @@ export type TabLabel = Exclude<keyof Dictionary["nav"], "groups">;
 //                     createPollarAdapterHook (Trustless Work, Nirium, Cosmos Pay).
 //   • builtWith     — demos of using Pollar alongside another technology.
 export type SidebarSection =
-  | "products"
-  | "integrations"
-  | "walletAdapters"
-  | "adapters"
-  | "builtWith";
+  "products" | "integrations" | "walletAdapters" | "adapters" | "builtWith";
 
 // Render order of the sidebar section headers.
 export const SIDEBAR_SECTIONS: SidebarSection[] = [
@@ -35,11 +32,13 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
 //     without touching the rest of the group.
 // A hidden tab still resolves to its group in Shell, since the group's first
 // tab matches on the path prefix — the tab bar just doesn't list it.
+//   • `chain` marks a tab that works on one chain only: its logo shows beside the label.
 export type NavTab = {
   href: string;
   label: TabLabel;
   hidden?: boolean;
   lab?: LabGroupKey;
+  chain?: LogoChain;
 };
 
 export type NavGroup = {
@@ -96,8 +95,13 @@ export const ALL_GROUPS: NavGroup[] = [
     key: "transactions",
     section: "products",
     tabs: [
-      { href: "/pollar/transactions", label: "transactions" },
-      { href: "/pollar/transactions/sign", label: "signXdr" },
+      { href: "/pollar/transactions", label: "transactions", chain: "stellar" },
+      { href: "/pollar/transactions/sign", label: "signXdr", chain: "stellar" },
+      {
+        href: "/pollar/transactions/solana-program",
+        label: "solanaProgram",
+        chain: "solana",
+      },
     ],
   },
   // ── Integrations (its own sidebar section) ──

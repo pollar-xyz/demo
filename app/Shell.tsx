@@ -8,6 +8,7 @@ import "@pollar/react/styles.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWalletProvider } from "./_AppWalletProvider";
 import { ApiKeyModal } from "./_components/ApiKeyModal";
+import { ChainLogo } from "./_components/ChainLogo";
 import { ComingSoon } from "./_components/ComingSoon";
 import { InvalidApiKeyModal } from "./_components/InvalidApiKeyModal";
 import { LanguageSwitcher } from "./_components/LanguageSwitcher";
@@ -412,16 +413,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
           wrapperClassName="mt-4 lg:mt-8"
           className="flex items-center gap-5 sm:gap-6 border-b border-border"
         >
-          {activeGroup.tabs.map(({ href, label }) => (
+          {activeGroup.tabs.map(({ href, label, chain }) => (
             <Link
               key={href}
               href={withApiKey(href)}
-              className={`shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium py-2.5 border-b-2 transition-colors ${
+              className={`inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium py-2.5 border-b-2 transition-colors ${
                 pathname === href
                   ? "border-primary text-primary font-semibold"
                   : "border-transparent text-muted hover:text-foreground"
               }`}
             >
+              {chain && <ChainLogo chain={chain} />}
               {t.nav[label]}
             </Link>
           ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChainLogo } from "./_components/ChainLogo";
 import { visibleGroups, type NavGroup, type TabLabel } from "./_nav";
 import { useNekoUnlocked } from "./neko/_GateProvider";
 import { useLabUnlocked } from "./_LabGateProvider";
@@ -87,13 +88,14 @@ export default function Home() {
               {t.nav.groups[group.key]}
             </h2>
             <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {group.tabs.map(({ href, label }) => (
+              {group.tabs.map(({ href, label, chain }) => (
                 <Link
                   key={href}
                   href={withApiKey(href)}
                   className="group block rounded-2xl border border-border bg-background p-5 sm:p-6 hover:border-primary transition-colors"
                 >
-                  <p className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                  <p className="flex items-center gap-2 text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    {chain && <ChainLogo chain={chain} />}
                     {t.nav[label]}
                   </p>
                   <p className="text-xs sm:text-sm text-muted mt-1.5">
