@@ -40,6 +40,7 @@ const NATIVE_DECIMALS: Record<WalletChain, number> = {
   STELLAR: 7,
   SOLANA: 9,
   POLYGON: 18,
+  HEDERA: 8,
 };
 
 type IssuedAsset = {

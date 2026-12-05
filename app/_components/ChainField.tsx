@@ -17,6 +17,7 @@ const CHAIN_LABEL: Record<WalletChain, string> = {
   STELLAR: "Stellar",
   SOLANA: "Solana",
   POLYGON: "Polygon",
+  HEDERA: "Hedera",
 };
 
 export function ChainField({
