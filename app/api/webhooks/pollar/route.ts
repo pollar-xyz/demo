@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const secret = process.env.POLLAR_WEBHOOK_SECRET;
-  if (!secret || !process.env.WEBHOOKS_DATABASE_URL) {
+  if (!secret || !process.env.DATABASE_URL) {
     return Response.json(
       { error: "webhooks are not configured on this demo" },
       { status: 503 },

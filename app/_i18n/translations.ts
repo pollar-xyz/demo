@@ -2040,7 +2040,7 @@ export const en = {
     endpointBody:
       "Registered under Developers → Webhooks in the Pollar dashboard. It verifies the Standard Webhooks signature over the raw body, rejects a timestamp more than 5 minutes off, and counts a retry or replay of the same webhook-id as a delivery of an event it already handled.",
     notConfigured:
-      "Webhooks are not configured on this deployment: set POLLAR_WEBHOOK_SECRET and WEBHOOKS_DATABASE_URL.",
+      "Webhooks are not configured on this deployment: set POLLAR_WEBHOOK_SECRET and DATABASE_URL.",
     loginFirst: "Log in to see the events of your ramp orders.",
     empty:
       "No events yet. Create a ramp order from Implementation: its first event arrives within seconds.",
@@ -4599,7 +4599,7 @@ export const es: Dictionary = {
     endpointBody:
       "Registrado en Developers → Webhooks del dashboard de Pollar. Verifica la firma Standard Webhooks sobre el body crudo, rechaza un timestamp con más de 5 minutos de diferencia, y cuenta un reintento o replay del mismo webhook-id como una entrega más de un evento que ya procesó.",
     notConfigured:
-      "Los webhooks no están configurados en este deploy: definí POLLAR_WEBHOOK_SECRET y WEBHOOKS_DATABASE_URL.",
+      "Los webhooks no están configurados en este deploy: definí POLLAR_WEBHOOK_SECRET y DATABASE_URL.",
     loginFirst: "Iniciá sesión para ver los eventos de tus órdenes de rampa.",
     empty:
       "Todavía no hay eventos. Creá una orden de rampa desde Implementación: su primer evento llega en segundos.",
@@ -7155,7 +7155,7 @@ export const pt: Dictionary = {
     endpointBody:
       "Registrado em Developers → Webhooks no dashboard da Pollar. Ele verifica a assinatura Standard Webhooks sobre o body bruto, recusa um timestamp com mais de 5 minutos de diferença e conta um reenvio ou replay do mesmo webhook-id como mais uma entrega de um evento já processado.",
     notConfigured:
-      "Os webhooks não estão configurados neste deploy: defina POLLAR_WEBHOOK_SECRET e WEBHOOKS_DATABASE_URL.",
+      "Os webhooks não estão configurados neste deploy: defina POLLAR_WEBHOOK_SECRET e DATABASE_URL.",
     loginFirst: "Faça login para ver os eventos das suas ordens de rampa.",
     empty:
       "Ainda não há eventos. Crie uma ordem de rampa em Implementação: o primeiro evento chega em segundos.",

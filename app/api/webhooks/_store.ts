@@ -23,9 +23,7 @@ export type StoredEvent = {
 };
 
 export function webhooksConfigured(): boolean {
-  return Boolean(
-    process.env.POLLAR_WEBHOOK_SECRET && process.env.WEBHOOKS_DATABASE_URL,
-  );
+  return Boolean(process.env.POLLAR_WEBHOOK_SECRET && process.env.DATABASE_URL);
 }
 
 /**
@@ -65,7 +63,7 @@ export function verifySignature(
 }
 
 function sql() {
-  return neon(process.env.WEBHOOKS_DATABASE_URL!);
+  return neon(process.env.DATABASE_URL!);
 }
 
 let tableReady: Promise<unknown> | null = null;
