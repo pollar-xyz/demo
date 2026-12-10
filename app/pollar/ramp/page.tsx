@@ -10,7 +10,10 @@ export default function RampOverviewPage() {
     <AboutPage
       section={s}
       links={[
-        { label: s.anclapLabel, href: "https://anclap.com/" },
+        {
+          label: s.pollarDocsLabel,
+          href: "https://docs.pollar.xyz/docs/core-concepts/ramps",
+        },
         {
           label: s.docsLabel,
           href: "https://developers.stellar.org/docs/learn/fundamentals/anchors-and-the-sep-standards",

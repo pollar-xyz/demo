@@ -118,6 +118,7 @@ export const ALL_GROUPS: NavGroup[] = [
     tabs: [
       { href: "/pollar/ramp", label: "overview" },
       { href: "/pollar/ramp/implementation", label: "implementation" },
+      { href: "/pollar/ramp/webhooks", label: "webhooks" },
       // Abroad is a direct REST integration (not an SDK modal) and isn't ready
       // to advertise, so it stays off the tab bar — reachable only by URL.
       { href: "/pollar/ramp/abroad", label: "abroad", hidden: true },

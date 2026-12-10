@@ -81,6 +81,7 @@ export const en = {
     swap: "Swap",
     setup: "Setup",
     implementation: "Implementation",
+    webhooks: "Webhooks",
     adapter: "Adapter",
     test: "Test",
     groups: {
@@ -542,13 +543,15 @@ export const en = {
     title: "Solana program call",
     desc: "Call a Solana program your app allowed in the dashboard (Wallets > Signing rules > Solana), from the logged-in Solana wallet. The same call works for a Pollar-managed, co-signed, self-custody or external wallet: Pollar builds the transaction, checks it against the app's policy and, if the app pays, sponsors the fee.",
     setupTitle: "Before you call",
-    setupBody: "Allow the program in the dashboard: Wallets > Signing rules > Solana. For the Memo example, add the Memo program (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) and allow every instruction (test apps only).",
+    setupBody:
+      "Allow the program in the dashboard: Wallets > Signing rules > Solana. For the Memo example, add the Memo program (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) and allow every instruction (test apps only).",
     modeMemo: "Memo (no setup)",
     modeCustom: "Your instructions (JSON)",
     memoLabel: "Memo text",
     memoPlaceholder: "Hello from Pollar",
     jsonLabel: "Instructions",
-    jsonNote: "A JSON array of { programId, accounts: [{ pubkey, isSigner, isWritable }], data } with data in base64. Use SOLANA_FEE_PAYER as the payer of the accounts a program opens.",
+    jsonNote:
+      "A JSON array of { programId, accounts: [{ pubkey, isSigner, isWritable }], data } with data in base64. Use SOLANA_FEE_PAYER as the payer of the accounts a program opens.",
     jsonInvalid: "The instructions are not valid JSON.",
     noWallet: "This session has no Solana wallet.",
     simulate: "simulateProgramCall()",
@@ -931,7 +934,7 @@ export const en = {
 
   ramp: {
     title: "Ramp",
-    desc: "Buy and sell crypto with local payment methods (SPEI, PIX, PSE, ACH) through anchors like Anclap. Pollar renders the entire quote-and-payment flow inside a modal.",
+    desc: "Buy and sell crypto with local payment methods (bank QR, PIX, bank transfer) through every provider enabled for the user's country. Pollar renders the whole quote-and-payment flow inside a modal.",
     open: "Open Ramp modal",
     note: "takes no arguments — country, currency and direction are picked inside the modal.",
     reactDesc:
@@ -963,16 +966,14 @@ export const en = {
         tag: "async",
         params:
           "orderId: string; actionId: string (from order.pendingAction). Call it from the user's explicit Authorize.",
-        returns:
-          "Promise<RampOrder> — the order after the signed leg is sent.",
+        returns: "Promise<RampOrder> — the order after the signed leg is sent.",
       },
       {
         fn: "pollRampOrder(id, opts?)",
         tag: "async",
         params:
           "id: string (the order id); opts?: { onUpdate, onError, until, signal }.",
-        returns:
-          "Promise<RampOrder> — resolves once the order settles.",
+        returns: "Promise<RampOrder> — resolves once the order settles.",
       },
     ],
     reactFnsTitle: "Hook & values used",
@@ -2001,37 +2002,64 @@ export const en = {
   rampAbout: {
     eyebrow: "Integration",
     title: "On/off-ramp with local payment methods",
-    tagline:
-      "Buy and sell crypto through regional anchors — one modal, one flow.",
+    tagline: "One API and one modal in front of every regional ramp provider.",
     body: [
-      "Ramp connects your users to fiat: they buy crypto with a local payment method (SPEI, PIX, PSE, ACH) or cash out the other way. Pollar quotes the anchor, creates the on/off-ramp and surfaces the payment instructions inside a single modal.",
-      "Which anchors and rails are available is decided in your dashboard — the SDK reads that selection at runtime from the app config, so enabling a new anchor is a dashboard toggle, not a redeploy. If nothing is enabled, the ramp UI stays hidden.",
-      "Under the hood the flow is quote → create ramp → poll until it settles, all through @pollar/core. See the Implementation tab for the live demo and the exact calls.",
+      "Ramp connects your users to fiat: they buy USDC with a local payment method (bank QR, PIX, bank transfer) or cash out to their bank account. One quote call asks every provider enabled for the user's country, ranks the routes best first, and the order the user picks settles the crypto on Stellar.",
+      "Every provider sits behind the same adapter contract, so an order goes through the same states whichever one runs it: created, awaiting payment, processing, settling on-chain, completed, or failed and refunded. Your backend receives each change as a signed webhook, and your dashboard shows every order with the provider's reference beside its on-chain hashes.",
+      "Which providers and rails are on is decided in your dashboard: the SDK reads it at runtime, so adding a provider is a toggle, not a redeploy. Implementation has the live modal and the exact calls; Webhooks shows the events your backend receives.",
     ],
-    featuresTitle: "Anchors & status",
+    featuresTitle: "Providers & coverage",
     features: [
       {
-        title: "Anclap — live",
-        desc: "On/off-ramp local currency across regional rails (SPEI, PIX, PSE…), settled on Stellar.",
+        title: "Argentina and Peru — Anclap",
+        desc: "Local currency in and out by bank transfer, settled on Stellar.",
       },
       {
-        title: "More anchors — in progress",
-        desc: "Additional regional anchors and payment rails are being wired in; enable them from the dashboard as they ship.",
+        title: "Bolivia — Stereum and Mesa de Pagos",
+        desc: "BOB by bank QR in both directions, with USDC delivered to the user's Stellar wallet.",
       },
       {
-        title: "Configured in your dashboard",
-        desc: "Toggle anchors under Treasury — the SDK reads your selection at runtime, with no code change.",
+        title: "Brazil — Abroad, Bridge and PagFinance",
+        desc: "BRL over PIX: the quote compares every route that reaches USDC on Stellar.",
       },
       {
-        title: "One modal, core or React",
-        desc: "openRampModal() renders the whole quote → payment → settle flow; or drive it yourself with @pollar/core.",
+        title: "One lifecycle, signed webhooks",
+        desc: "Seven order states, the same for every provider, and an HMAC-signed webhook on every change, retried until your backend answers.",
       },
     ],
     resourcesTitle: "Resources",
-    anclapLabel: "Anclap",
+    pollarDocsLabel: "Ramp docs",
     docsLabel: "Stellar anchors & SEPs",
     disclaimer:
-      "Anchor availability depends on your dashboard configuration and each anchor's coverage. Anclap is a third party — all credit to their team.",
+      "Coverage depends on the providers enabled in your dashboard and on each provider's own limits. The providers are third parties — all credit to their teams.",
+  },
+  rampWebhooks: {
+    title: "Webhooks",
+    desc: "Every change of a ramp order reaches your backend as an HMAC-signed POST. This demo is that backend: its endpoint verifies each signature, records each event once, and lists here the events of your own orders.",
+    endpointTitle: "This demo's endpoint",
+    endpointBody:
+      "Registered under Developers → Webhooks in the Pollar dashboard. It verifies the Standard Webhooks signature over the raw body, rejects a timestamp more than 5 minutes off, and counts a retry or replay of the same webhook-id as a delivery of an event it already handled.",
+    notConfigured:
+      "Webhooks are not configured on this deployment: set POLLAR_WEBHOOK_SECRET and WEBHOOKS_DATABASE_URL.",
+    loginFirst: "Log in to see the events of your ramp orders.",
+    empty:
+      "No events yet. Create a ramp order from Implementation: its first event arrives within seconds.",
+    eventsTitle: "Events received",
+    colType: "Event",
+    colOrder: "Order",
+    colState: "State",
+    colReceived: "Received",
+    colDeliveries: "Deliveries",
+    verified: "Signature verified",
+    handledOnce: "handled once",
+    showBody: "Show payload",
+    hideBody: "Hide payload",
+    forgeTitle: "Try a forged event",
+    forgeBody:
+      "Sends this endpoint an event signed with the wrong key. A receiver that verifies signatures refuses it, so nobody can move an order's state by posting to your webhook URL.",
+    forgeButton: "Send forged event",
+    forgeResult: "Answered {status}: {reason}",
+    refresh: "Refreshing every 5 s",
   },
 
   swapAbout: {
@@ -2074,60 +2102,77 @@ export const en = {
     desc: "Give your users a credit card backed by the USDC in their Pollar wallet. The platform runs the identity steps you configure (Didit, registry checks, forms), registers the user with the card provider from the verified identity, issues a virtual card and funds it from the wallet over CCTP, all inside one modal.",
     open: "Open Cards modal",
     note: "takes no arguments — the provider, its steps and the funding amount are handled inside the modal.",
-    providersTitle: "Providers and their steps are configured in your dashboard",
-    providersBody: "The modal only offers the card providers you enable under Integrations → Cards. The identity steps each provider asks for (KYC with Didit, a registry check, a form, the registration itself) are configured by Pollar per provider, exactly like a ramp route, and the SDK reads them at runtime via getCardRequirements(). The provider's own verification (document and selfie) runs after those steps, on its hosted page.",
-    reactDesc: "Drop-in button that opens a prebuilt modal — identity steps, provider sign-up, the card, its activity, funding and the encrypted reveal of the number are rendered for you.",
-    coreDesc: "Drive cards yourself: read the requirements, register, issue, fund and reveal.",
+    providersTitle:
+      "Providers and their steps are configured in your dashboard",
+    providersBody:
+      "The modal only offers the card providers you enable under Integrations → Cards. The identity steps each provider asks for (KYC with Didit, a registry check, a form, the registration itself) are configured by Pollar per provider, exactly like a ramp route, and the SDK reads them at runtime via getCardRequirements(). The provider's own verification (document and selfie) runs after those steps, on its hosted page.",
+    reactDesc:
+      "Drop-in button that opens a prebuilt modal — identity steps, provider sign-up, the card, its activity, funding and the encrypted reveal of the number are rendered for you.",
+    coreDesc:
+      "Drive cards yourself: read the requirements, register, issue, fund and reveal.",
     coreFnsTitle: "Functions used",
-    coreFnsIntro: "All of these are methods on the client returned by getClient() — the underlying PollarClient instance.",
+    coreFnsIntro:
+      "All of these are methods on the client returned by getClient() — the underlying PollarClient instance.",
     coreFns: [
       {
         fn: "getCardProviders()",
         tag: "async",
-        params: "No arguments — reads the app's dashboard selection (Integrations → Cards).",
-        returns: "Promise<CardProvider[]> — each with what it supports, the first platform step the user still owes it (requirement) and whether it is available. Empty means cards are off.",
+        params:
+          "No arguments — reads the app's dashboard selection (Integrations → Cards).",
+        returns:
+          "Promise<CardProvider[]> — each with what it supports, the first platform step the user still owes it (requirement) and whether it is available. Empty means cards are off.",
       },
       {
         fn: "getCardRequirements({ cardProviderId })",
         tag: "async",
         params: "The provider; optional while the app has a single one.",
-        returns: "Promise<CardRequirements> — the platform's steps in order with their completion, and next, the first pending one (KYC, FORM, REGISTRY_CHECK or PROVIDER_REGISTRATION).",
+        returns:
+          "Promise<CardRequirements> — the platform's steps in order with their completion, and next, the first pending one (KYC, FORM, REGISTRY_CHECK or PROVIDER_REGISTRATION).",
       },
       {
         fn: "submitCardProviderRegistration(cardProviderId)",
         tag: "async",
-        params: "The provider. The user's consent: sends the verified identity and the form answers to the provider.",
+        params:
+          "The provider. The user's consent: sends the verified identity and the form answers to the provider.",
         returns: "Promise<{ cardProviderId, status: 'registered' }>",
       },
       {
         fn: "getCardHolder()",
         tag: "async",
         params: "No arguments.",
-        returns: "Promise<CardHolder | null> — the user's registration with the provider, its KYC state and the hosted verificationLink while the provider still needs the user.",
+        returns:
+          "Promise<CardHolder | null> — the user's registration with the provider, its KYC state and the hosted verificationLink while the provider still needs the user.",
       },
       {
         fn: "issueCard({ nickname? })",
         tag: "async",
-        params: "An optional name for the card. Needs the provider's KYC approved.",
-        returns: "Promise<CardInfo> — type, status, last4 and expiry. Never the number.",
+        params:
+          "An optional name for the card. Needs the provider's KYC approved.",
+        returns:
+          "Promise<CardInfo> — type, status, last4 and expiry. Never the number.",
       },
       {
         fn: "getCardBalance() / getCardTransactions({ limit, offset })",
         tag: "async",
         params: "Pagination for the movements.",
-        returns: "Promise<CardBalance | null> in USD cents (limit, spending power, balance due), and the movements with merchant, local amount and purchase status.",
+        returns:
+          "Promise<CardBalance | null> in USD cents (limit, spending power, balance due), and the movements with merchant, local amount and purchase status.",
       },
       {
         fn: "fundCard({ amount })",
         tag: "async",
-        params: "Decimal USDC. A custodial wallet pays at once; an external wallet is asked to sign.",
-        returns: "Promise<CardFundingOutcome> — the funding, which then moves CREATED → BURNED → ATTESTED → MINTED → CREDITED on its own; follow it with getCardFunding(id).",
+        params:
+          "Decimal USDC. A custodial wallet pays at once; an external wallet is asked to sign.",
+        returns:
+          "Promise<CardFundingOutcome> — the funding, which then moves CREATED → BURNED → ATTESTED → MINTED → CREDITED on its own; follow it with getCardFunding(id).",
       },
       {
         fn: "revealCardSecrets(cardId)",
         tag: "async",
-        params: "The card. A one-shot key made on this device wraps the request; the server only relays ciphertext.",
-        returns: "Promise<CardSecrets> — pan and cvc, decrypted here. Show them and drop them.",
+        params:
+          "The card. A one-shot key made on this device wraps the request; the server only relays ciphertext.",
+        returns:
+          "Promise<CardSecrets> — pan and cvc, decrypted here. Show them and drop them.",
       },
     ],
     reactFnsTitle: "What the hook gives you",
@@ -2137,7 +2182,8 @@ export const en = {
         fn: "openCardModal()",
         tag: "sync",
         params: "No arguments.",
-        returns: "Opens the modal: the platform's steps, the provider sign-up and KYC, the card with balance and activity, funding and reveal.",
+        returns:
+          "Opens the modal: the platform's steps, the provider sign-up and KYC, the card with balance and activity, funding and reveal.",
       },
       {
         fn: "getClient()",
@@ -2184,7 +2230,8 @@ export const en = {
   cardsAbout: {
     eyebrow: "Integration",
     title: "Cards backed by the wallet",
-    tagline: "One modal: identity, a virtual card and funding straight from the wallet.",
+    tagline:
+      "One modal: identity, a virtual card and funding straight from the wallet.",
     body: [
       "Cards lets your users get a credit card backed by the USDC in their Pollar wallet. Coral Finance is the first provider: a collateral-backed virtual card that works wherever the network is accepted.",
       "Before the provider's own onboarding, the platform runs the identity steps Pollar configures per provider (KYC with Didit, a registry check, a form, the registration itself), exactly like a ramp route; the verified identity then registers the user with the provider. You enable providers under Integrations → Cards and the SDK reads everything at runtime via getCardProviders() and getCardRequirements().",
@@ -2192,14 +2239,27 @@ export const en = {
     ],
     featuresTitle: "What you get",
     features: [
-      { title: "Coral Finance — first provider", desc: "A collateral-backed virtual credit card. The user deposits USDC and gets a credit line on it; balance and movements come back with merchant and local amount." },
-      { title: "Identity like a ramp route", desc: "Didit, registry checks and forms configured per provider; the verified identity feeds the provider's sign-up and KYC, with the user's consent on a single screen." },
-      { title: "Funded from the wallet", desc: "fundCard moves USDC from the user's Stellar wallet to the card over CCTP and reports every leg until the provider credits it." },
-      { title: "The number stays on the device", desc: "revealCardSecrets wraps a one-shot key with the provider's public key; the server only relays ciphertext and the number is decrypted where it is shown." },
+      {
+        title: "Coral Finance — first provider",
+        desc: "A collateral-backed virtual credit card. The user deposits USDC and gets a credit line on it; balance and movements come back with merchant and local amount.",
+      },
+      {
+        title: "Identity like a ramp route",
+        desc: "Didit, registry checks and forms configured per provider; the verified identity feeds the provider's sign-up and KYC, with the user's consent on a single screen.",
+      },
+      {
+        title: "Funded from the wallet",
+        desc: "fundCard moves USDC from the user's Stellar wallet to the card over CCTP and reports every leg until the provider credits it.",
+      },
+      {
+        title: "The number stays on the device",
+        desc: "revealCardSecrets wraps a one-shot key with the provider's public key; the server only relays ciphertext and the number is decrypted where it is shown.",
+      },
     ],
     resourcesTitle: "Resources",
     coralLabel: "Coral Finance",
-    disclaimer: "Provider availability depends on your dashboard configuration and the identity steps Pollar requires. Coral Finance is a third party — all credit to their team.",
+    disclaimer:
+      "Provider availability depends on your dashboard configuration and the identity steps Pollar requires. Coral Finance is a third party — all credit to their team.",
   },
 
   niriumX402: {
@@ -2567,6 +2627,7 @@ export const es: Dictionary = {
     swap: "Swap",
     setup: "Setup",
     implementation: "Implementación",
+    webhooks: "Webhooks",
     adapter: "Adapter",
     test: "Prueba",
     groups: {
@@ -2664,7 +2725,8 @@ export const es: Dictionary = {
         "Firma transacciones de Pollar con una smart account de Accesly (passkey + Shamir-MPC).",
       swap: "Intercambia un activo por otro al mejor precio on-chain.",
       earn: "Deposita en vaults de DeFindex y pools de Blend para generar rendimiento.",
-      cards: "Dale a tus usuarios una tarjeta fondeada desde su billetera Pollar.",
+      cards:
+        "Dale a tus usuarios una tarjeta fondeada desde su billetera Pollar.",
       setup: "Conectalo con @pollar/core o @pollar/react.",
     },
   },
@@ -3032,13 +3094,15 @@ export const es: Dictionary = {
     title: "Llamada a un programa de Solana",
     desc: "Llama a un programa de Solana que tu app permitió en el dashboard (Wallets > Reglas de firma > Solana), desde la wallet de Solana logueada. La misma llamada sirve para una wallet gestionada por Pollar, co-firmada, self-custody o externa: Pollar arma la transacción, la valida contra la política de la app y, si la app paga, patrocina el fee.",
     setupTitle: "Antes de llamar",
-    setupBody: "Permite el programa en el dashboard: Wallets > Reglas de firma > Solana. Para el ejemplo de Memo, agrega el programa Memo (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) y permite todas las instrucciones (solo apps de prueba).",
+    setupBody:
+      "Permite el programa en el dashboard: Wallets > Reglas de firma > Solana. Para el ejemplo de Memo, agrega el programa Memo (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) y permite todas las instrucciones (solo apps de prueba).",
     modeMemo: "Memo (sin configurar)",
     modeCustom: "Tus instrucciones (JSON)",
     memoLabel: "Texto del memo",
     memoPlaceholder: "Hola desde Pollar",
     jsonLabel: "Instrucciones",
-    jsonNote: "Un arreglo JSON de { programId, accounts: [{ pubkey, isSigner, isWritable }], data } con data en base64. Usa SOLANA_FEE_PAYER como pagador de las cuentas que abre un programa.",
+    jsonNote:
+      "Un arreglo JSON de { programId, accounts: [{ pubkey, isSigner, isWritable }], data } con data en base64. Usa SOLANA_FEE_PAYER como pagador de las cuentas que abre un programa.",
     jsonInvalid: "Las instrucciones no son un JSON válido.",
     noWallet: "Esta sesión no tiene wallet de Solana.",
     simulate: "simulateProgramCall()",
@@ -3050,7 +3114,8 @@ export const es: Dictionary = {
     changes: "cambios en la wallet",
     noChanges: "La wallet no da ni recibe nada.",
     stateLabel: "estado tx",
-    stateIdle: "Simula o llama para mover la máquina de estados de la transacción.",
+    stateIdle:
+      "Simula o llama para mover la máquina de estados de la transacción.",
   },
   signXdr: {
     title: "Firmar XDR",
@@ -3423,7 +3488,7 @@ export const es: Dictionary = {
 
   ramp: {
     title: "Ramp",
-    desc: "Compra y vende cripto con métodos de pago locales (SPEI, PIX, PSE, ACH) a través de anchors como Anclap. Pollar renderiza todo el flujo de cotización y pago dentro de un modal.",
+    desc: "Compra y vende cripto con métodos de pago locales (QR bancario, PIX, transferencia) a través de todos los proveedores habilitados para el país del usuario. Pollar renderiza todo el flujo de cotización y pago dentro de un modal.",
     open: "Abrir modal de ramp",
     note: "no recibe argumentos: el país, la moneda y el tipo de operación se eligen dentro del modal.",
     reactDesc:
@@ -3455,16 +3520,14 @@ export const es: Dictionary = {
         tag: "async",
         params:
           "orderId: string; actionId: string (de order.pendingAction). Llámalo desde el Authorize explícito del usuario.",
-        returns:
-          "Promise<RampOrder>: la orden tras enviar el tramo firmado.",
+        returns: "Promise<RampOrder>: la orden tras enviar el tramo firmado.",
       },
       {
         fn: "pollRampOrder(id, opts?)",
         tag: "async",
         params:
           "id: string (el id de la orden); opts?: { onUpdate, onError, until, signal }.",
-        returns:
-          "Promise<RampOrder>: se resuelve cuando la orden se liquida.",
+        returns: "Promise<RampOrder>: se resuelve cuando la orden se liquida.",
       },
     ],
     reactFnsTitle: "Hook y valores utilizados",
@@ -4498,36 +4561,64 @@ export const es: Dictionary = {
     eyebrow: "Integración",
     title: "On/off-ramp con métodos de pago locales",
     tagline:
-      "Compra y vende cripto vía anchors regionales — un modal, un flujo.",
+      "Una API y un modal frente a todos los proveedores de rampa regionales.",
     body: [
-      "Ramp conecta a tus usuarios con el fiat: compran cripto con un método de pago local (SPEI, PIX, PSE, ACH) o hacen el cash-out al revés. Pollar cotiza el anchor, crea el on/off-ramp y muestra las instrucciones de pago dentro de un solo modal.",
-      "Qué anchors y rieles están disponibles se decide en tu dashboard — el SDK lee esa selección en tiempo de ejecución desde la config de la app, así que habilitar un nuevo anchor es un toggle del dashboard, no un redeploy. Si no hay nada habilitado, la UI de ramp queda oculta.",
-      "Por dentro el flujo es cotizar → crear ramp → hacer polling hasta que liquida, todo con @pollar/core. Mirá la pestaña Implementación para el demo en vivo y las llamadas exactas.",
+      "Ramp conecta a tus usuarios con el fiat: compran USDC con un método de pago local (QR bancario, PIX, transferencia) o retiran a su cuenta bancaria. Una sola cotización consulta a todos los proveedores habilitados para el país del usuario, ordena las rutas de mejor a peor, y la orden que el usuario elige liquida la cripto en Stellar.",
+      "Cada proveedor está detrás del mismo contrato de adapter, así que una orden pasa por los mismos estados sea cual sea el que la ejecute: creada, esperando pago, procesando, liquidando on-chain, completada, o fallida y reembolsada. Tu backend recibe cada cambio como un webhook firmado, y tu dashboard muestra cada orden con la referencia del proveedor junto a sus hashes on-chain.",
+      "Qué proveedores y rieles están activos se decide en tu dashboard: el SDK lo lee en tiempo de ejecución, así que sumar un proveedor es un toggle, no un redeploy. En Implementación está el modal en vivo con las llamadas exactas; en Webhooks, los eventos que recibe tu backend.",
     ],
-    featuresTitle: "Anchors y estado",
+    featuresTitle: "Proveedores y cobertura",
     features: [
       {
-        title: "Anclap — activo",
-        desc: "On/off-ramp de moneda local sobre rieles regionales (SPEI, PIX, PSE…), liquidado en Stellar.",
+        title: "Argentina y Perú — Anclap",
+        desc: "Moneda local de entrada y salida por transferencia bancaria, liquidada en Stellar.",
       },
       {
-        title: "Más anchors — en proceso",
-        desc: "Se están integrando más anchors y rieles de pago regionales; habilitalos desde el dashboard a medida que salen.",
+        title: "Bolivia — Stereum y Mesa de Pagos",
+        desc: "BOB por QR bancario en ambas direcciones, con USDC entregado en la wallet Stellar del usuario.",
       },
       {
-        title: "Configurado desde tu dashboard",
-        desc: "Activá anchors en Treasury — el SDK lee tu selección en tiempo de ejecución, sin cambiar código.",
+        title: "Brasil — Abroad, Bridge y PagFinance",
+        desc: "BRL por PIX: la cotización compara todas las rutas que llegan a USDC en Stellar.",
       },
       {
-        title: "Un modal, core o React",
-        desc: "openRampModal() renderiza todo el flujo cotización → pago → liquidación; o controlalo vos con @pollar/core.",
+        title: "Un ciclo de vida, webhooks firmados",
+        desc: "Siete estados de orden, iguales para todos los proveedores, y un webhook firmado con HMAC en cada cambio, reintentado hasta que tu backend responda.",
       },
     ],
     resourcesTitle: "Recursos",
-    anclapLabel: "Anclap",
+    pollarDocsLabel: "Docs de Ramp",
     docsLabel: "Anchors y SEPs de Stellar",
     disclaimer:
-      "La disponibilidad de anchors depende de tu configuración del dashboard y de la cobertura de cada anchor. Anclap es un tercero; todo el crédito es de su equipo.",
+      "La cobertura depende de los proveedores habilitados en tu dashboard y de los límites de cada proveedor. Los proveedores son terceros; todo el crédito es de sus equipos.",
+  },
+  rampWebhooks: {
+    title: "Webhooks",
+    desc: "Cada cambio de una orden de rampa llega a tu backend como un POST firmado con HMAC. Esta demo es ese backend: su endpoint verifica cada firma, registra cada evento una sola vez y lista acá los eventos de tus propias órdenes.",
+    endpointTitle: "El endpoint de esta demo",
+    endpointBody:
+      "Registrado en Developers → Webhooks del dashboard de Pollar. Verifica la firma Standard Webhooks sobre el body crudo, rechaza un timestamp con más de 5 minutos de diferencia, y cuenta un reintento o replay del mismo webhook-id como una entrega más de un evento que ya procesó.",
+    notConfigured:
+      "Los webhooks no están configurados en este deploy: definí POLLAR_WEBHOOK_SECRET y WEBHOOKS_DATABASE_URL.",
+    loginFirst: "Iniciá sesión para ver los eventos de tus órdenes de rampa.",
+    empty:
+      "Todavía no hay eventos. Creá una orden de rampa desde Implementación: su primer evento llega en segundos.",
+    eventsTitle: "Eventos recibidos",
+    colType: "Evento",
+    colOrder: "Orden",
+    colState: "Estado",
+    colReceived: "Recibido",
+    colDeliveries: "Entregas",
+    verified: "Firma verificada",
+    handledOnce: "procesado una vez",
+    showBody: "Ver payload",
+    hideBody: "Ocultar payload",
+    forgeTitle: "Probá un evento falsificado",
+    forgeBody:
+      "Envía a este endpoint un evento firmado con una clave equivocada. Un receptor que verifica firmas lo rechaza, así nadie puede cambiar el estado de una orden haciendo POST a tu URL de webhook.",
+    forgeButton: "Enviar evento falsificado",
+    forgeResult: "Respondió {status}: {reason}",
+    refresh: "Se actualiza cada 5 s",
   },
 
   swapAbout: {
@@ -4571,59 +4662,75 @@ export const es: Dictionary = {
     open: "Abrir modal de Tarjetas",
     note: "no recibe argumentos: el proveedor, sus pasos y el monto del fondeo se manejan dentro del modal.",
     providersTitle: "Los proveedores y sus pasos se configuran en tu dashboard",
-    providersBody: "El modal solo ofrece los proveedores de tarjetas que habilitás en Integraciones → Tarjetas. Los pasos de identidad que pide cada proveedor (KYC con Didit, verificación en un registro, un formulario, el registro mismo) los configura Pollar por proveedor, igual que una ruta de rampa, y el SDK los lee en tiempo de ejecución con getCardRequirements(). La verificación propia del proveedor (documento y selfie) corre después de esos pasos, en su página hosteada.",
-    reactDesc: "Botón listo para usar que abre un modal prearmado: pasos de identidad, alta con el proveedor, la tarjeta, su actividad, el fondeo y el revelado cifrado del número.",
-    coreDesc: "Manejá las tarjetas vos mismo: leé los requisitos, registrá, emití, fondeá y revelá.",
+    providersBody:
+      "El modal solo ofrece los proveedores de tarjetas que habilitás en Integraciones → Tarjetas. Los pasos de identidad que pide cada proveedor (KYC con Didit, verificación en un registro, un formulario, el registro mismo) los configura Pollar por proveedor, igual que una ruta de rampa, y el SDK los lee en tiempo de ejecución con getCardRequirements(). La verificación propia del proveedor (documento y selfie) corre después de esos pasos, en su página hosteada.",
+    reactDesc:
+      "Botón listo para usar que abre un modal prearmado: pasos de identidad, alta con el proveedor, la tarjeta, su actividad, el fondeo y el revelado cifrado del número.",
+    coreDesc:
+      "Manejá las tarjetas vos mismo: leé los requisitos, registrá, emití, fondeá y revelá.",
     coreFnsTitle: "Funciones usadas",
-    coreFnsIntro: "Todas son métodos del cliente que devuelve getClient(): la instancia de PollarClient.",
+    coreFnsIntro:
+      "Todas son métodos del cliente que devuelve getClient(): la instancia de PollarClient.",
     coreFns: [
       {
         fn: "getCardProviders()",
         tag: "async",
-        params: "Sin argumentos: lee la selección del dashboard (Integraciones → Tarjetas).",
-        returns: "Promise<CardProvider[]>: cada uno con lo que soporta, el primer paso de plataforma que el usuario todavía le debe (requirement) y si está disponible. Vacío significa que las tarjetas están apagadas.",
+        params:
+          "Sin argumentos: lee la selección del dashboard (Integraciones → Tarjetas).",
+        returns:
+          "Promise<CardProvider[]>: cada uno con lo que soporta, el primer paso de plataforma que el usuario todavía le debe (requirement) y si está disponible. Vacío significa que las tarjetas están apagadas.",
       },
       {
         fn: "getCardRequirements({ cardProviderId })",
         tag: "async",
         params: "El proveedor; opcional mientras la app tenga uno solo.",
-        returns: "Promise<CardRequirements>: los pasos de la plataforma en orden con su completitud, y next, el primero pendiente (KYC, FORM, REGISTRY_CHECK o PROVIDER_REGISTRATION).",
+        returns:
+          "Promise<CardRequirements>: los pasos de la plataforma en orden con su completitud, y next, el primero pendiente (KYC, FORM, REGISTRY_CHECK o PROVIDER_REGISTRATION).",
       },
       {
         fn: "submitCardProviderRegistration(cardProviderId)",
         tag: "async",
-        params: "El proveedor. Es el consentimiento del usuario: envía la identidad verificada y las respuestas del formulario al proveedor.",
+        params:
+          "El proveedor. Es el consentimiento del usuario: envía la identidad verificada y las respuestas del formulario al proveedor.",
         returns: "Promise<{ cardProviderId, status: 'registered' }>",
       },
       {
         fn: "getCardHolder()",
         tag: "async",
         params: "Sin argumentos.",
-        returns: "Promise<CardHolder | null>: el registro del usuario con el proveedor, su estado de KYC y el verificationLink mientras el proveedor todavía necesite al usuario.",
+        returns:
+          "Promise<CardHolder | null>: el registro del usuario con el proveedor, su estado de KYC y el verificationLink mientras el proveedor todavía necesite al usuario.",
       },
       {
         fn: "issueCard({ nickname? })",
         tag: "async",
-        params: "Un nombre opcional para la tarjeta. Requiere el KYC del proveedor aprobado.",
-        returns: "Promise<CardInfo>: tipo, estado, últimos 4 y vencimiento. Nunca el número.",
+        params:
+          "Un nombre opcional para la tarjeta. Requiere el KYC del proveedor aprobado.",
+        returns:
+          "Promise<CardInfo>: tipo, estado, últimos 4 y vencimiento. Nunca el número.",
       },
       {
         fn: "getCardBalance() / getCardTransactions({ limit, offset })",
         tag: "async",
         params: "Paginación de los movimientos.",
-        returns: "Promise<CardBalance | null> en centavos de USD (límite, poder de compra, saldo adeudado), y los movimientos con comercio, monto local y estado de la compra.",
+        returns:
+          "Promise<CardBalance | null> en centavos de USD (límite, poder de compra, saldo adeudado), y los movimientos con comercio, monto local y estado de la compra.",
       },
       {
         fn: "fundCard({ amount })",
         tag: "async",
-        params: "USDC decimal. Una billetera custodial paga al instante; a una externa se le pide la firma.",
-        returns: "Promise<CardFundingOutcome>: el fondeo, que después avanza solo CREATED → BURNED → ATTESTED → MINTED → CREDITED; seguilo con getCardFunding(id).",
+        params:
+          "USDC decimal. Una billetera custodial paga al instante; a una externa se le pide la firma.",
+        returns:
+          "Promise<CardFundingOutcome>: el fondeo, que después avanza solo CREATED → BURNED → ATTESTED → MINTED → CREDITED; seguilo con getCardFunding(id).",
       },
       {
         fn: "revealCardSecrets(cardId)",
         tag: "async",
-        params: "La tarjeta. Una clave de un solo uso generada en este dispositivo envuelve el pedido; el servidor solo reenvía texto cifrado.",
-        returns: "Promise<CardSecrets>: pan y cvc, descifrados acá. Mostralos y descartalos.",
+        params:
+          "La tarjeta. Una clave de un solo uso generada en este dispositivo envuelve el pedido; el servidor solo reenvía texto cifrado.",
+        returns:
+          "Promise<CardSecrets>: pan y cvc, descifrados acá. Mostralos y descartalos.",
       },
     ],
     reactFnsTitle: "Qué te da el hook",
@@ -4633,13 +4740,15 @@ export const es: Dictionary = {
         fn: "openCardModal()",
         tag: "sync",
         params: "Sin argumentos.",
-        returns: "Abre el modal: los pasos de la plataforma, el alta y KYC con el proveedor, la tarjeta con saldo y actividad, el fondeo y el revelado.",
+        returns:
+          "Abre el modal: los pasos de la plataforma, el alta y KYC con el proveedor, la tarjeta con saldo y actividad, el fondeo y el revelado.",
       },
       {
         fn: "getClient()",
         tag: "sync",
         params: "Sin argumentos.",
-        returns: "El PollarClient, para todos los métodos de tarjetas listados en Core.",
+        returns:
+          "El PollarClient, para todos los métodos de tarjetas listados en Core.",
       },
     ],
   },
@@ -4680,7 +4789,8 @@ export const es: Dictionary = {
   cardsAbout: {
     eyebrow: "Integración",
     title: "Tarjetas respaldadas por la billetera",
-    tagline: "Un modal: identidad, una tarjeta virtual y fondeo directo desde la billetera.",
+    tagline:
+      "Un modal: identidad, una tarjeta virtual y fondeo directo desde la billetera.",
     body: [
       "Tarjetas permite que tus usuarios tengan una tarjeta de crédito respaldada por el USDC de su billetera Pollar. Coral Finance es el primer proveedor: una tarjeta virtual con colateral que funciona donde la red sea aceptada.",
       "Antes del onboarding propio del proveedor, la plataforma corre los pasos de identidad que Pollar configura por proveedor (KYC con Didit, verificación en registro, formulario, el registro mismo), igual que una ruta de rampa; la identidad verificada registra al usuario con el proveedor. Habilitás proveedores en Integraciones → Tarjetas y el SDK lee todo en tiempo de ejecución con getCardProviders() y getCardRequirements().",
@@ -4688,14 +4798,27 @@ export const es: Dictionary = {
     ],
     featuresTitle: "Qué obtenés",
     features: [
-      { title: "Coral Finance, primer proveedor", desc: "Una tarjeta de crédito virtual con colateral. El usuario deposita USDC y obtiene una línea de crédito sobre eso; el saldo y los movimientos vuelven con comercio y monto local." },
-      { title: "Identidad como en una ruta de rampa", desc: "Didit, verificaciones en registro y formularios configurados por proveedor; la identidad verificada alimenta el alta y el KYC del proveedor, con el consentimiento del usuario en una sola pantalla." },
-      { title: "Fondeada desde la billetera", desc: "fundCard mueve USDC de la billetera Stellar del usuario a la tarjeta por CCTP e informa cada tramo hasta que el proveedor lo acredita." },
-      { title: "El número se queda en el dispositivo", desc: "revealCardSecrets envuelve una clave de un solo uso con la clave pública del proveedor; el servidor solo reenvía texto cifrado y el número se descifra donde se muestra." },
+      {
+        title: "Coral Finance, primer proveedor",
+        desc: "Una tarjeta de crédito virtual con colateral. El usuario deposita USDC y obtiene una línea de crédito sobre eso; el saldo y los movimientos vuelven con comercio y monto local.",
+      },
+      {
+        title: "Identidad como en una ruta de rampa",
+        desc: "Didit, verificaciones en registro y formularios configurados por proveedor; la identidad verificada alimenta el alta y el KYC del proveedor, con el consentimiento del usuario en una sola pantalla.",
+      },
+      {
+        title: "Fondeada desde la billetera",
+        desc: "fundCard mueve USDC de la billetera Stellar del usuario a la tarjeta por CCTP e informa cada tramo hasta que el proveedor lo acredita.",
+      },
+      {
+        title: "El número se queda en el dispositivo",
+        desc: "revealCardSecrets envuelve una clave de un solo uso con la clave pública del proveedor; el servidor solo reenvía texto cifrado y el número se descifra donde se muestra.",
+      },
     ],
     resourcesTitle: "Recursos",
     coralLabel: "Coral Finance",
-    disclaimer: "La disponibilidad del proveedor depende de la configuración de tu dashboard y de los pasos de identidad que Pollar requiera. Coral Finance es un tercero; todo el crédito a su equipo.",
+    disclaimer:
+      "La disponibilidad del proveedor depende de la configuración de tu dashboard y de los pasos de identidad que Pollar requiera. Coral Finance es un tercero; todo el crédito a su equipo.",
   },
 
   niriumX402: {
@@ -5061,6 +5184,7 @@ export const pt: Dictionary = {
     swap: "Swap",
     setup: "Setup",
     implementation: "Implementação",
+    webhooks: "Webhooks",
     adapter: "Adapter",
     test: "Teste",
     groups: {
@@ -5160,7 +5284,8 @@ export const pt: Dictionary = {
         "Assine transações da Pollar com uma smart account da Accesly (passkey + Shamir-MPC).",
       swap: "Troque um ativo por outro pelo melhor preço on-chain.",
       earn: "Deposite em vaults da DeFindex e pools da Blend para gerar rendimento.",
-      cards: "Ofereça aos seus usuários um cartão financiado pela carteira Pollar.",
+      cards:
+        "Ofereça aos seus usuários um cartão financiado pela carteira Pollar.",
       setup: "Conecte com @pollar/core ou @pollar/react.",
     },
   },
@@ -5527,13 +5652,15 @@ export const pt: Dictionary = {
     title: "Chamada de programa Solana",
     desc: "Chame um programa Solana que seu app permitiu no dashboard (Wallets > Regras de assinatura > Solana), a partir da carteira Solana conectada. A mesma chamada funciona para uma carteira gerenciada pela Pollar, co-assinada, self-custody ou externa: a Pollar monta a transação, valida contra a política do app e, se o app paga, patrocina a taxa.",
     setupTitle: "Antes de chamar",
-    setupBody: "Permita o programa no dashboard: Wallets > Regras de assinatura > Solana. Para o exemplo de Memo, adicione o programa Memo (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) e permita todas as instruções (somente apps de teste).",
+    setupBody:
+      "Permita o programa no dashboard: Wallets > Regras de assinatura > Solana. Para o exemplo de Memo, adicione o programa Memo (MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr) e permita todas as instruções (somente apps de teste).",
     modeMemo: "Memo (sem configurar)",
     modeCustom: "Suas instruções (JSON)",
     memoLabel: "Texto do memo",
     memoPlaceholder: "Olá da Pollar",
     jsonLabel: "Instruções",
-    jsonNote: "Um array JSON de { programId, accounts: [{ pubkey, isSigner, isWritable }], data } com data em base64. Use SOLANA_FEE_PAYER como pagador das contas que um programa abre.",
+    jsonNote:
+      "Um array JSON de { programId, accounts: [{ pubkey, isSigner, isWritable }], data } com data em base64. Use SOLANA_FEE_PAYER como pagador das contas que um programa abre.",
     jsonInvalid: "As instruções não são um JSON válido.",
     noWallet: "Esta sessão não tem carteira Solana.",
     simulate: "simulateProgramCall()",
@@ -5918,7 +6045,7 @@ export const pt: Dictionary = {
 
   ramp: {
     title: "Ramp",
-    desc: "Compre e venda cripto com métodos de pagamento locais (SPEI, PIX, PSE, ACH) através de anchors como a Anclap. A Pollar renderiza todo o fluxo de cotação e pagamento dentro de um modal.",
+    desc: "Compre e venda cripto com métodos de pagamento locais (QR bancário, PIX, transferência) por meio de todos os provedores habilitados para o país do usuário. A Pollar renderiza todo o fluxo de cotação e pagamento dentro de um modal.",
     open: "Abrir modal de ramp",
     note: "não recebe argumentos — o país, a moeda e o tipo de operação são escolhidos dentro do modal.",
     reactDesc:
@@ -5958,8 +6085,7 @@ export const pt: Dictionary = {
         tag: "async",
         params:
           "id: string (o id da ordem); opts?: { onUpdate, onError, until, signal }.",
-        returns:
-          "Promise<RampOrder>: resolve quando a ordem é liquidada.",
+        returns: "Promise<RampOrder>: resolve quando a ordem é liquidada.",
       },
     ],
     reactFnsTitle: "Hook e valores utilizados",
@@ -6991,36 +7117,64 @@ export const pt: Dictionary = {
     eyebrow: "Integração",
     title: "On/off-ramp com métodos de pagamento locais",
     tagline:
-      "Compre e venda cripto via anchors regionais — um modal, um fluxo.",
+      "Uma API e um modal na frente de todos os provedores de rampa regionais.",
     body: [
-      "O Ramp conecta seus usuários ao fiat: eles compram cripto com um método de pagamento local (SPEI, PIX, PSE, ACH) ou fazem o cash-out no sentido inverso. A Pollar cota o anchor, cria o on/off-ramp e mostra as instruções de pagamento dentro de um único modal.",
-      "Quais anchors e trilhos estão disponíveis é decidido no seu dashboard — o SDK lê essa seleção em tempo de execução a partir da config da app, então habilitar um novo anchor é um toggle no dashboard, não um redeploy. Se nada estiver habilitado, a UI de ramp fica oculta.",
-      "Por baixo, o fluxo é cotar → criar ramp → fazer polling até liquidar, tudo com @pollar/core. Veja a aba Implementação para o demo ao vivo e as chamadas exatas.",
+      "O Ramp conecta seus usuários ao fiat: eles compram USDC com um método de pagamento local (QR bancário, PIX, transferência) ou sacam para a conta bancária. Uma única cotação consulta todos os provedores habilitados para o país do usuário, ordena as rotas da melhor para a pior, e a ordem que o usuário escolhe liquida a cripto na Stellar.",
+      "Cada provedor fica atrás do mesmo contrato de adapter, então uma ordem passa pelos mesmos estados seja qual for o provedor: criada, aguardando pagamento, processando, liquidando on-chain, concluída, ou falha e reembolsada. Seu backend recebe cada mudança como um webhook assinado, e seu dashboard mostra cada ordem com a referência do provedor ao lado dos hashes on-chain.",
+      "Quais provedores e trilhos estão ativos é decidido no seu dashboard: o SDK lê isso em tempo de execução, então adicionar um provedor é um toggle, não um redeploy. Em Implementação está o modal ao vivo com as chamadas exatas; em Webhooks, os eventos que seu backend recebe.",
     ],
-    featuresTitle: "Anchors e status",
+    featuresTitle: "Provedores e cobertura",
     features: [
       {
-        title: "Anclap — ativo",
-        desc: "On/off-ramp de moeda local sobre trilhos regionais (SPEI, PIX, PSE…), liquidado na Stellar.",
+        title: "Argentina e Peru — Anclap",
+        desc: "Moeda local de entrada e saída por transferência bancária, liquidada na Stellar.",
       },
       {
-        title: "Mais anchors — em andamento",
-        desc: "Mais anchors e trilhos de pagamento regionais estão sendo integrados; habilite-os pelo dashboard conforme forem lançados.",
+        title: "Bolívia — Stereum e Mesa de Pagos",
+        desc: "BOB por QR bancário nas duas direções, com USDC entregue na carteira Stellar do usuário.",
       },
       {
-        title: "Configurado no seu dashboard",
-        desc: "Ative anchors em Treasury — o SDK lê sua seleção em tempo de execução, sem alterar código.",
+        title: "Brasil — Abroad, Bridge e PagFinance",
+        desc: "BRL via PIX: a cotação compara todas as rotas que chegam a USDC na Stellar.",
       },
       {
-        title: "Um modal, core ou React",
-        desc: "openRampModal() renderiza todo o fluxo cotação → pagamento → liquidação; ou controle você mesmo com @pollar/core.",
+        title: "Um ciclo de vida, webhooks assinados",
+        desc: "Sete estados de ordem, iguais para todos os provedores, e um webhook assinado com HMAC a cada mudança, reenviado até seu backend responder.",
       },
     ],
     resourcesTitle: "Recursos",
-    anclapLabel: "Anclap",
+    pollarDocsLabel: "Docs de Ramp",
     docsLabel: "Anchors e SEPs da Stellar",
     disclaimer:
-      "A disponibilidade de anchors depende da sua configuração no dashboard e da cobertura de cada anchor. A Anclap é um terceiro — todo o crédito é da equipe deles.",
+      "A cobertura depende dos provedores habilitados no seu dashboard e dos limites de cada provedor. Os provedores são terceiros — todo o crédito é das equipes deles.",
+  },
+  rampWebhooks: {
+    title: "Webhooks",
+    desc: "Cada mudança de uma ordem de rampa chega ao seu backend como um POST assinado com HMAC. Esta demo é esse backend: o endpoint verifica cada assinatura, registra cada evento uma única vez e lista aqui os eventos das suas próprias ordens.",
+    endpointTitle: "O endpoint desta demo",
+    endpointBody:
+      "Registrado em Developers → Webhooks no dashboard da Pollar. Ele verifica a assinatura Standard Webhooks sobre o body bruto, recusa um timestamp com mais de 5 minutos de diferença e conta um reenvio ou replay do mesmo webhook-id como mais uma entrega de um evento já processado.",
+    notConfigured:
+      "Os webhooks não estão configurados neste deploy: defina POLLAR_WEBHOOK_SECRET e WEBHOOKS_DATABASE_URL.",
+    loginFirst: "Faça login para ver os eventos das suas ordens de rampa.",
+    empty:
+      "Ainda não há eventos. Crie uma ordem de rampa em Implementação: o primeiro evento chega em segundos.",
+    eventsTitle: "Eventos recebidos",
+    colType: "Evento",
+    colOrder: "Ordem",
+    colState: "Estado",
+    colReceived: "Recebido",
+    colDeliveries: "Entregas",
+    verified: "Assinatura verificada",
+    handledOnce: "processado uma vez",
+    showBody: "Ver payload",
+    hideBody: "Ocultar payload",
+    forgeTitle: "Teste um evento falsificado",
+    forgeBody:
+      "Envia a este endpoint um evento assinado com a chave errada. Um receptor que verifica assinaturas o recusa, então ninguém consegue mudar o estado de uma ordem fazendo POST na sua URL de webhook.",
+    forgeButton: "Enviar evento falsificado",
+    forgeResult: "Respondeu {status}: {reason}",
+    refresh: "Atualiza a cada 5 s",
   },
 
   swapAbout: {
@@ -7063,60 +7217,77 @@ export const pt: Dictionary = {
     desc: "Ofereça aos seus usuários um cartão de crédito lastreado pelo USDC da carteira Pollar. A plataforma executa as etapas de identidade que você configurar (Didit, verificação em registros, formulários), registra o usuário no provedor a partir da identidade verificada, emite um cartão virtual e o financia pela carteira via CCTP, tudo dentro de um modal.",
     open: "Abrir modal de Cartões",
     note: "não recebe argumentos: o provedor, suas etapas e o valor do financiamento são tratados dentro do modal.",
-    providersTitle: "Os provedores e suas etapas são configurados no seu dashboard",
-    providersBody: "O modal só oferece os provedores de cartão habilitados em Integrações → Cartões. As etapas de identidade que cada provedor pede (KYC com Didit, verificação em registro, formulário, o próprio registro) são configuradas pela Pollar por provedor, como uma rota de rampa, e o SDK as lê em tempo de execução com getCardRequirements(). A verificação própria do provedor (documento e selfie) acontece depois dessas etapas, na página dele.",
-    reactDesc: "Botão pronto que abre um modal completo: etapas de identidade, cadastro no provedor, o cartão, sua atividade, o financiamento e a revelação cifrada do número.",
-    coreDesc: "Controle os cartões você mesmo: leia os requisitos, registre, emita, financie e revele.",
+    providersTitle:
+      "Os provedores e suas etapas são configurados no seu dashboard",
+    providersBody:
+      "O modal só oferece os provedores de cartão habilitados em Integrações → Cartões. As etapas de identidade que cada provedor pede (KYC com Didit, verificação em registro, formulário, o próprio registro) são configuradas pela Pollar por provedor, como uma rota de rampa, e o SDK as lê em tempo de execução com getCardRequirements(). A verificação própria do provedor (documento e selfie) acontece depois dessas etapas, na página dele.",
+    reactDesc:
+      "Botão pronto que abre um modal completo: etapas de identidade, cadastro no provedor, o cartão, sua atividade, o financiamento e a revelação cifrada do número.",
+    coreDesc:
+      "Controle os cartões você mesmo: leia os requisitos, registre, emita, financie e revele.",
     coreFnsTitle: "Funções usadas",
-    coreFnsIntro: "Todas são métodos do cliente retornado por getClient(): a instância do PollarClient.",
+    coreFnsIntro:
+      "Todas são métodos do cliente retornado por getClient(): a instância do PollarClient.",
     coreFns: [
       {
         fn: "getCardProviders()",
         tag: "async",
-        params: "Sem argumentos: lê a seleção do dashboard (Integrações → Cartões).",
-        returns: "Promise<CardProvider[]>: cada um com o que suporta, a primeira etapa da plataforma que o usuário ainda deve (requirement) e se está disponível. Vazio significa cartões desligados.",
+        params:
+          "Sem argumentos: lê a seleção do dashboard (Integrações → Cartões).",
+        returns:
+          "Promise<CardProvider[]>: cada um com o que suporta, a primeira etapa da plataforma que o usuário ainda deve (requirement) e se está disponível. Vazio significa cartões desligados.",
       },
       {
         fn: "getCardRequirements({ cardProviderId })",
         tag: "async",
         params: "O provedor; opcional enquanto o app tiver um só.",
-        returns: "Promise<CardRequirements>: as etapas da plataforma em ordem com sua conclusão, e next, a primeira pendente (KYC, FORM, REGISTRY_CHECK ou PROVIDER_REGISTRATION).",
+        returns:
+          "Promise<CardRequirements>: as etapas da plataforma em ordem com sua conclusão, e next, a primeira pendente (KYC, FORM, REGISTRY_CHECK ou PROVIDER_REGISTRATION).",
       },
       {
         fn: "submitCardProviderRegistration(cardProviderId)",
         tag: "async",
-        params: "O provedor. É o consentimento do usuário: envia a identidade verificada e as respostas do formulário ao provedor.",
+        params:
+          "O provedor. É o consentimento do usuário: envia a identidade verificada e as respostas do formulário ao provedor.",
         returns: "Promise<{ cardProviderId, status: 'registered' }>",
       },
       {
         fn: "getCardHolder()",
         tag: "async",
         params: "Sem argumentos.",
-        returns: "Promise<CardHolder | null>: o registro do usuário no provedor, o estado do KYC e o verificationLink enquanto o provedor ainda precisar do usuário.",
+        returns:
+          "Promise<CardHolder | null>: o registro do usuário no provedor, o estado do KYC e o verificationLink enquanto o provedor ainda precisar do usuário.",
       },
       {
         fn: "issueCard({ nickname? })",
         tag: "async",
-        params: "Um nome opcional para o cartão. Exige o KYC do provedor aprovado.",
-        returns: "Promise<CardInfo>: tipo, estado, últimos 4 e validade. Nunca o número.",
+        params:
+          "Um nome opcional para o cartão. Exige o KYC do provedor aprovado.",
+        returns:
+          "Promise<CardInfo>: tipo, estado, últimos 4 e validade. Nunca o número.",
       },
       {
         fn: "getCardBalance() / getCardTransactions({ limit, offset })",
         tag: "async",
         params: "Paginação dos movimentos.",
-        returns: "Promise<CardBalance | null> em centavos de USD (limite, poder de compra, saldo devido), e os movimentos com comerciante, valor local e estado da compra.",
+        returns:
+          "Promise<CardBalance | null> em centavos de USD (limite, poder de compra, saldo devido), e os movimentos com comerciante, valor local e estado da compra.",
       },
       {
         fn: "fundCard({ amount })",
         tag: "async",
-        params: "USDC decimal. Uma carteira custodial paga na hora; a uma externa é pedida a assinatura.",
-        returns: "Promise<CardFundingOutcome>: o financiamento, que depois avança sozinho CREATED → BURNED → ATTESTED → MINTED → CREDITED; acompanhe com getCardFunding(id).",
+        params:
+          "USDC decimal. Uma carteira custodial paga na hora; a uma externa é pedida a assinatura.",
+        returns:
+          "Promise<CardFundingOutcome>: o financiamento, que depois avança sozinho CREATED → BURNED → ATTESTED → MINTED → CREDITED; acompanhe com getCardFunding(id).",
       },
       {
         fn: "revealCardSecrets(cardId)",
         tag: "async",
-        params: "O cartão. Uma chave de uso único gerada neste dispositivo envolve o pedido; o servidor só repassa texto cifrado.",
-        returns: "Promise<CardSecrets>: pan e cvc, decifrados aqui. Mostre e descarte.",
+        params:
+          "O cartão. Uma chave de uso único gerada neste dispositivo envolve o pedido; o servidor só repassa texto cifrado.",
+        returns:
+          "Promise<CardSecrets>: pan e cvc, decifrados aqui. Mostre e descarte.",
       },
     ],
     reactFnsTitle: "O que o hook oferece",
@@ -7126,13 +7297,15 @@ export const pt: Dictionary = {
         fn: "openCardModal()",
         tag: "sync",
         params: "Sem argumentos.",
-        returns: "Abre o modal: as etapas da plataforma, o cadastro e KYC no provedor, o cartão com saldo e atividade, o financiamento e a revelação.",
+        returns:
+          "Abre o modal: as etapas da plataforma, o cadastro e KYC no provedor, o cartão com saldo e atividade, o financiamento e a revelação.",
       },
       {
         fn: "getClient()",
         tag: "sync",
         params: "Sem argumentos.",
-        returns: "O PollarClient, para todos os métodos de cartões listados em Core.",
+        returns:
+          "O PollarClient, para todos os métodos de cartões listados em Core.",
       },
     ],
   },
@@ -7174,7 +7347,8 @@ export const pt: Dictionary = {
   cardsAbout: {
     eyebrow: "Integração",
     title: "Cartões lastreados pela carteira",
-    tagline: "Um modal: identidade, um cartão virtual e financiamento direto da carteira.",
+    tagline:
+      "Um modal: identidade, um cartão virtual e financiamento direto da carteira.",
     body: [
       "Cartões permite que seus usuários tenham um cartão de crédito lastreado pelo USDC da carteira Pollar. A Coral Finance é o primeiro provedor: um cartão virtual com colateral que funciona onde a rede for aceita.",
       "Antes do onboarding do próprio provedor, a plataforma executa as etapas de identidade que a Pollar configura por provedor (KYC com Didit, verificação em registro, formulário, o próprio registro), como uma rota de rampa; a identidade verificada registra o usuário no provedor. Você habilita provedores em Integrações → Cartões e o SDK lê tudo em tempo de execução com getCardProviders() e getCardRequirements().",
@@ -7182,14 +7356,27 @@ export const pt: Dictionary = {
     ],
     featuresTitle: "O que você recebe",
     features: [
-      { title: "Coral Finance, primeiro provedor", desc: "Um cartão de crédito virtual com colateral. O usuário deposita USDC e recebe uma linha de crédito sobre ele; saldo e movimentos voltam com comerciante e valor local." },
-      { title: "Identidade como em uma rota de rampa", desc: "Didit, verificações em registro e formulários configurados por provedor; a identidade verificada alimenta o cadastro e o KYC do provedor, com o consentimento do usuário em uma única tela." },
-      { title: "Financiado pela carteira", desc: "fundCard move USDC da carteira Stellar do usuário ao cartão via CCTP e informa cada etapa até o provedor creditar." },
-      { title: "O número fica no dispositivo", desc: "revealCardSecrets envolve uma chave de uso único com a chave pública do provedor; o servidor só repassa texto cifrado e o número é decifrado onde é exibido." },
+      {
+        title: "Coral Finance, primeiro provedor",
+        desc: "Um cartão de crédito virtual com colateral. O usuário deposita USDC e recebe uma linha de crédito sobre ele; saldo e movimentos voltam com comerciante e valor local.",
+      },
+      {
+        title: "Identidade como em uma rota de rampa",
+        desc: "Didit, verificações em registro e formulários configurados por provedor; a identidade verificada alimenta o cadastro e o KYC do provedor, com o consentimento do usuário em uma única tela.",
+      },
+      {
+        title: "Financiado pela carteira",
+        desc: "fundCard move USDC da carteira Stellar do usuário ao cartão via CCTP e informa cada etapa até o provedor creditar.",
+      },
+      {
+        title: "O número fica no dispositivo",
+        desc: "revealCardSecrets envolve uma chave de uso único com a chave pública do provedor; o servidor só repassa texto cifrado e o número é decifrado onde é exibido.",
+      },
     ],
     resourcesTitle: "Recursos",
     coralLabel: "Coral Finance",
-    disclaimer: "A disponibilidade do provedor depende da configuração do seu dashboard e das etapas de identidade exigidas pela Pollar. A Coral Finance é um terceiro; todo o crédito à equipe deles.",
+    disclaimer:
+      "A disponibilidade do provedor depende da configuração do seu dashboard e das etapas de identidade exigidas pela Pollar. A Coral Finance é um terceiro; todo o crédito à equipe deles.",
   },
 
   niriumX402: {
