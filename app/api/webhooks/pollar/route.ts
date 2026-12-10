@@ -1,6 +1,6 @@
 import { recordEvent, verifySignature } from "../_store";
 
-// The endpoint to register in the Pollar dashboard (Developers → Webhooks):
+// The endpoint to register in the Pollar dashboard (Developers > Webhooks):
 // https://<demo host>/api/webhooks/pollar, with its whsec_ secret in
 // POLLAR_WEBHOOK_SECRET.
 //
