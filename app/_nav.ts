@@ -134,6 +134,15 @@ export const ALL_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: "bridge",
+    section: "integrations",
+    isNew: true,
+    tabs: [
+      { href: "/pollar/bridge", label: "overview" },
+      { href: "/pollar/bridge/implementation", label: "implementation" },
+    ],
+  },
+  {
     key: "earn",
     section: "integrations",
     isNew: true,

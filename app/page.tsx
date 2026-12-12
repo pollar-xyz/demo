@@ -27,12 +27,14 @@ function tabDesc(t: Dictionary, group: NavGroup, label: TabLabel): string {
   if (group.section === "integrations") {
     if (label === "overview") {
       if (group.key === "swap") return t.swapAbout.tagline;
+      if (group.key === "bridge") return t.bridgeAbout.tagline;
       if (group.key === "earn") return t.earnAbout.tagline;
       if (group.key === "cards") return t.cardsAbout.tagline;
       return t.rampAbout.tagline;
     }
     if (label === "implementation") {
       if (group.key === "swap") return t.home.descs.swap;
+      if (group.key === "bridge") return t.home.descs.bridge;
       if (group.key === "earn") return t.home.descs.earn;
       if (group.key === "cards") return t.home.descs.cards;
       return t.home.descs.ramp;

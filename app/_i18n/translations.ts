@@ -92,6 +92,7 @@ export const en = {
       kyc: "KYC",
       ramp: "Ramp",
       swap: "Swap",
+      bridge: "Bridge",
       earn: "Earn",
       cards: "Cards",
       trustlessWork: "Trustless Work",
@@ -176,6 +177,8 @@ export const en = {
       acceslyAdapter:
         "Sign Pollar transactions with an Accesly smart account (passkey + Shamir-MPC).",
       swap: "Swap one asset for another at the best on-chain price.",
+      bridge:
+        "Move USDC between the user's own wallets on Stellar, Solana and Polygon.",
       earn: "Deposit into DeFindex vaults and Blend pools to earn yield.",
       cards: "Give your users a card funded from their Pollar wallet.",
       setup: "Wire it up with @pollar/core or @pollar/react.",
@@ -2062,6 +2065,111 @@ export const en = {
     refresh: "Refreshing every 5 s",
   },
 
+  bridge: {
+    title: "Bridge",
+    desc: "Move USDC from the user's wallet on one network to their own wallet on another, by Circle CCTP V2. Stellar to Solana is one of the six directions. Pollar quotes, starts and follows the transfer inside a modal.",
+    open: "Open Bridge modal (Stellar to Solana)",
+    note: "opens on Stellar to Solana; the user can change the direction and the amount inside the modal.",
+    configTitle: "Mainnet only, between the chains your app enables",
+    configBody:
+      "A direction is offered when both chains are enabled on the app and the user has a wallet on each. CCTP does not run on testnet: there getBridgeConfig() answers available: false with reason 'mainnet_only' and the modal says so. A Stellar destination needs a USDC trustline.",
+    reactDesc:
+      "One call opens the prebuilt modal: quote, start and follow the transfer until the USDC arrives.",
+    coreDesc:
+      "Drive the bridge yourself: read the directions, quote, start the transfer and poll it until it settles.",
+    coreFnsTitle: "Functions used",
+    coreFnsIntro:
+      "All of these are methods on the client returned by getClient(), the underlying PollarClient instance.",
+    coreFns: [
+      {
+        fn: "getBridgeConfig()",
+        tag: "async",
+        params: "No arguments.",
+        returns:
+          "Promise<BridgeConfig>: { available, reason, asset: 'USDC', directions[] }. Use bridgeSourceChains / bridgeTargetChains to read it.",
+      },
+      {
+        fn: "quoteBridge(params)",
+        tag: "async",
+        params: "params: { fromChain, toChain, amount } (USDC, e.g. '25').",
+        returns:
+          "Promise<BridgeQuote>: what arrives (amountOut equals amountIn, Standard Transfer has no Circle fee), Pollar's fee and how the source wallet signs. Nothing moves.",
+      },
+      {
+        fn: "bridge(params)",
+        tag: "async",
+        params:
+          "params: { fromChain, toChain, amount, idempotencyKey? }. A retry with the same key returns the transfer it already started.",
+        returns:
+          "Promise<BridgeTransfer>: a custodial wallet burns at once; an external wallet waits on a SIGNATURE action (signBridgeStep), a co-signed one on its device's approval.",
+      },
+      {
+        fn: "pollBridgeTransfer(id, opts?)",
+        tag: "async",
+        params:
+          "id: the transfer id; opts?: { signal, onUpdate, onError, until }.",
+        returns:
+          "Promise<BridgeTransfer>: once it settles or waits on the user. PENDING, BURNED, ATTESTED, COMPLETED in about five minutes; FAILED means nothing moved.",
+      },
+    ],
+    reactFnsTitle: "Hook & values used",
+    reactFnsIntro:
+      "All of these come from the usePollar() hook, the react layer built on top of getClient().",
+    reactFns: [
+      {
+        fn: "usePollar()",
+        tag: "hook",
+        params:
+          "No arguments. Call it at the top level of a component: it reads React context, so it must run during render.",
+        returns:
+          "PollarContextValue: the whole SDK surface, reactive state, modal openers, and getClient() to drop down to core.",
+      },
+      {
+        fn: "openBridgeModal(options?)",
+        tag: "sync",
+        params:
+          "options?: { fromChain?, toChain?, amount?, onSuccess? }. A starting point the user can change, never a lock.",
+        returns:
+          "void: opens the prebuilt modal; onSuccess hears the completed transfer once the USDC arrives.",
+      },
+    ],
+  },
+
+  bridgeAbout: {
+    eyebrow: "Integration",
+    title: "Move USDC between networks",
+    tagline:
+      "The user's own USDC, from Stellar to Solana and back, by Circle CCTP V2.",
+    body: [
+      "Bridge moves USDC from the user's wallet on one network to their own wallet on another: Stellar, Solana and Polygon, every direction between them. Stellar to Solana burns the USDC on Stellar and Circle mints the same amount on Solana.",
+      "It runs on Circle's Cross-Chain Transfer Protocol V2 with the Standard Transfer, so Circle charges nothing and what arrives equals what was sent. Pollar pays the network fees and charges the app its bridge price.",
+      "Under the hood the flow is getBridgeConfig, quoteBridge, bridge and pollBridgeTransfer, all through @pollar/core, or openBridgeModal for the whole flow in one call. See the Implementation tab for the live demo and the exact calls.",
+    ],
+    featuresTitle: "How it works",
+    features: [
+      {
+        title: "Stellar to Solana, and five more directions",
+        desc: "Stellar, Solana and Polygon, both ways. The app enables the chains; each user needs a wallet on both ends.",
+      },
+      {
+        title: "Every wallet type",
+        desc: "A custodial wallet burns at once, an external one signs the step, a co-signed one approves it on its device.",
+      },
+      {
+        title: "About five minutes, followed for you",
+        desc: "PENDING, BURNED, ATTESTED, COMPLETED. If something fails after the burn, the transfer is HELD and Pollar resolves it.",
+      },
+      {
+        title: "Mainnet only, USDC only",
+        desc: "CCTP does not run on testnet, so the modal says it is unavailable there. A Stellar destination needs a USDC trustline.",
+      },
+    ],
+    resourcesTitle: "Resources",
+    cctpLabel: "Circle CCTP",
+    disclaimer:
+      "Bridges run on mainnet with real funds. CCTP is a Circle protocol, all credit to their team.",
+  },
+
   swapAbout: {
     eyebrow: "Integration",
     title: "Swap across on-chain venues",
@@ -2638,6 +2746,7 @@ export const es: Dictionary = {
       kyc: "KYC",
       ramp: "Ramp",
       swap: "Swap",
+      bridge: "Bridge",
       earn: "Earn",
       cards: "Tarjetas",
       trustlessWork: "Trustless Work",
@@ -2724,6 +2833,8 @@ export const es: Dictionary = {
       acceslyAdapter:
         "Firma transacciones de Pollar con una smart account de Accesly (passkey + Shamir-MPC).",
       swap: "Intercambia un activo por otro al mejor precio on-chain.",
+      bridge:
+        "Mueve USDC entre las wallets del propio usuario en Stellar, Solana y Polygon.",
       earn: "Deposita en vaults de DeFindex y pools de Blend para generar rendimiento.",
       cards:
         "Dale a tus usuarios una tarjeta fondeada desde su billetera Pollar.",
@@ -4621,6 +4732,111 @@ export const es: Dictionary = {
     refresh: "Se actualiza cada 5 s",
   },
 
+  bridge: {
+    title: "Bridge",
+    desc: "Mueve USDC de la wallet del usuario en una red a su propia wallet en otra, con Circle CCTP V2. Stellar a Solana es una de las seis direcciones. Pollar cotiza, inicia y sigue la transferencia dentro de un modal.",
+    open: "Abrir modal de Bridge (Stellar a Solana)",
+    note: "abre en Stellar a Solana; el usuario puede cambiar la dirección y el monto dentro del modal.",
+    configTitle: "Solo mainnet, entre las chains que tu app habilita",
+    configBody:
+      "Una dirección se ofrece cuando las dos chains están habilitadas en la app y el usuario tiene una wallet en cada una. CCTP no corre en testnet: ahí getBridgeConfig() responde available: false con reason 'mainnet_only' y el modal lo indica. Un destino Stellar necesita trustline de USDC.",
+    reactDesc:
+      "Una llamada abre el modal prearmado: cotiza, inicia y sigue la transferencia hasta que llega el USDC.",
+    coreDesc:
+      "Maneja el bridge tú mismo: lee las direcciones, cotiza, inicia la transferencia y consúltala hasta que se asiente.",
+    coreFnsTitle: "Funciones usadas",
+    coreFnsIntro:
+      "Todas son métodos del cliente que devuelve getClient(), la instancia de PollarClient.",
+    coreFns: [
+      {
+        fn: "getBridgeConfig()",
+        tag: "async",
+        params: "Sin argumentos.",
+        returns:
+          "Promise<BridgeConfig>: { available, reason, asset: 'USDC', directions[] }. Léela con bridgeSourceChains / bridgeTargetChains.",
+      },
+      {
+        fn: "quoteBridge(params)",
+        tag: "async",
+        params: "params: { fromChain, toChain, amount } (USDC, ej. '25').",
+        returns:
+          "Promise<BridgeQuote>: lo que llega (amountOut igual a amountIn, la Standard Transfer no cobra fee de Circle), el fee de Pollar y cómo firma la wallet de origen. No mueve nada.",
+      },
+      {
+        fn: "bridge(params)",
+        tag: "async",
+        params:
+          "params: { fromChain, toChain, amount, idempotencyKey? }. Un reintento con la misma key devuelve la transferencia que ya inició.",
+        returns:
+          "Promise<BridgeTransfer>: una wallet custodial quema al instante; una externa espera una acción SIGNATURE (signBridgeStep), una co-firmada la aprobación de su dispositivo.",
+      },
+      {
+        fn: "pollBridgeTransfer(id, opts?)",
+        tag: "async",
+        params:
+          "id: el id de la transferencia; opts?: { signal, onUpdate, onError, until }.",
+        returns:
+          "Promise<BridgeTransfer>: cuando se asienta o espera al usuario. PENDING, BURNED, ATTESTED, COMPLETED en unos cinco minutos; FAILED significa que no se movió nada.",
+      },
+    ],
+    reactFnsTitle: "Hook y valores usados",
+    reactFnsIntro:
+      "Todos vienen del hook usePollar(), la capa de react construida sobre getClient().",
+    reactFns: [
+      {
+        fn: "usePollar()",
+        tag: "hook",
+        params:
+          "Sin argumentos. Llámalo en el nivel superior de un componente: lee el contexto de React, así que debe correr durante el render.",
+        returns:
+          "PollarContextValue: toda la superficie del SDK, estado reactivo, openers de modales y getClient() para bajar a core.",
+      },
+      {
+        fn: "openBridgeModal(options?)",
+        tag: "sync",
+        params:
+          "options?: { fromChain?, toChain?, amount?, onSuccess? }. Un punto de partida que el usuario puede cambiar, nunca un bloqueo.",
+        returns:
+          "void: abre el modal prearmado; onSuccess recibe la transferencia completada cuando llega el USDC.",
+      },
+    ],
+  },
+
+  bridgeAbout: {
+    eyebrow: "Integración",
+    title: "Mueve USDC entre redes",
+    tagline:
+      "El USDC del propio usuario, de Stellar a Solana y de vuelta, con Circle CCTP V2.",
+    body: [
+      "Bridge mueve USDC de la wallet del usuario en una red a su propia wallet en otra: Stellar, Solana y Polygon, en todas las direcciones. De Stellar a Solana se quema el USDC en Stellar y Circle acuña el mismo monto en Solana.",
+      "Corre sobre el Cross-Chain Transfer Protocol V2 de Circle con la Standard Transfer, así que Circle no cobra nada y llega lo mismo que se envió. Pollar paga los fees de red y le cobra a la app su precio de bridge.",
+      "Por debajo el flujo es getBridgeConfig, quoteBridge, bridge y pollBridgeTransfer, todo con @pollar/core, u openBridgeModal para todo el flujo en una llamada. Mira la pestaña Implementation para la demo en vivo y las llamadas exactas.",
+    ],
+    featuresTitle: "Cómo funciona",
+    features: [
+      {
+        title: "Stellar a Solana, y cinco direcciones más",
+        desc: "Stellar, Solana y Polygon, en ambos sentidos. La app habilita las chains; cada usuario necesita una wallet en los dos extremos.",
+      },
+      {
+        title: "Todo tipo de wallet",
+        desc: "Una wallet custodial quema al instante, una externa firma el paso, una co-firmada lo aprueba en su dispositivo.",
+      },
+      {
+        title: "Unos cinco minutos, seguidos por ti",
+        desc: "PENDING, BURNED, ATTESTED, COMPLETED. Si algo falla después de la quema, la transferencia queda HELD y Pollar la resuelve.",
+      },
+      {
+        title: "Solo mainnet, solo USDC",
+        desc: "CCTP no corre en testnet, así que ahí el modal indica que no está disponible. Un destino Stellar necesita trustline de USDC.",
+      },
+    ],
+    resourcesTitle: "Recursos",
+    cctpLabel: "Circle CCTP",
+    disclaimer:
+      "Los bridges corren en mainnet con fondos reales. CCTP es un protocolo de Circle, todo el crédito a su equipo.",
+  },
+
   swapAbout: {
     eyebrow: "Integración",
     title: "Swap entre venues on-chain",
@@ -5195,6 +5411,7 @@ export const pt: Dictionary = {
       kyc: "KYC",
       ramp: "Ramp",
       swap: "Swap",
+      bridge: "Bridge",
       earn: "Earn",
       cards: "Cartões",
       trustlessWork: "Trustless Work",
@@ -5283,6 +5500,8 @@ export const pt: Dictionary = {
       acceslyAdapter:
         "Assine transações da Pollar com uma smart account da Accesly (passkey + Shamir-MPC).",
       swap: "Troque um ativo por outro pelo melhor preço on-chain.",
+      bridge:
+        "Mova USDC entre as carteiras do próprio usuário em Stellar, Solana e Polygon.",
       earn: "Deposite em vaults da DeFindex e pools da Blend para gerar rendimento.",
       cards:
         "Ofereça aos seus usuários um cartão financiado pela carteira Pollar.",
@@ -7175,6 +7394,111 @@ export const pt: Dictionary = {
     forgeButton: "Enviar evento falsificado",
     forgeResult: "Respondeu {status}: {reason}",
     refresh: "Atualiza a cada 5 s",
+  },
+
+  bridge: {
+    title: "Bridge",
+    desc: "Mova USDC da carteira do usuário em uma rede para a própria carteira dele em outra, com Circle CCTP V2. Stellar para Solana é uma das seis direções. A Pollar cota, inicia e acompanha a transferência dentro de um modal.",
+    open: "Abrir modal de Bridge (Stellar para Solana)",
+    note: "abre em Stellar para Solana; o usuário pode mudar a direção e o valor dentro do modal.",
+    configTitle: "Somente mainnet, entre as chains que seu app habilita",
+    configBody:
+      "Uma direção é oferecida quando as duas chains estão habilitadas no app e o usuário tem uma carteira em cada uma. O CCTP não roda em testnet: lá getBridgeConfig() responde available: false com reason 'mainnet_only' e o modal avisa. Um destino Stellar precisa de trustline de USDC.",
+    reactDesc:
+      "Uma chamada abre o modal pronto: cota, inicia e acompanha a transferência até o USDC chegar.",
+    coreDesc:
+      "Conduza o bridge você mesmo: leia as direções, cote, inicie a transferência e consulte até ela se assentar.",
+    coreFnsTitle: "Funções usadas",
+    coreFnsIntro:
+      "Todas são métodos do cliente retornado por getClient(), a instância de PollarClient.",
+    coreFns: [
+      {
+        fn: "getBridgeConfig()",
+        tag: "async",
+        params: "Sem argumentos.",
+        returns:
+          "Promise<BridgeConfig>: { available, reason, asset: 'USDC', directions[] }. Leia com bridgeSourceChains / bridgeTargetChains.",
+      },
+      {
+        fn: "quoteBridge(params)",
+        tag: "async",
+        params: "params: { fromChain, toChain, amount } (USDC, ex. '25').",
+        returns:
+          "Promise<BridgeQuote>: o que chega (amountOut igual a amountIn, a Standard Transfer não cobra taxa da Circle), a taxa da Pollar e como a carteira de origem assina. Nada se move.",
+      },
+      {
+        fn: "bridge(params)",
+        tag: "async",
+        params:
+          "params: { fromChain, toChain, amount, idempotencyKey? }. Uma nova tentativa com a mesma key retorna a transferência já iniciada.",
+        returns:
+          "Promise<BridgeTransfer>: uma carteira custodial queima na hora; uma externa espera uma ação SIGNATURE (signBridgeStep), uma co-assinada a aprovação do seu dispositivo.",
+      },
+      {
+        fn: "pollBridgeTransfer(id, opts?)",
+        tag: "async",
+        params:
+          "id: o id da transferência; opts?: { signal, onUpdate, onError, until }.",
+        returns:
+          "Promise<BridgeTransfer>: quando se assenta ou espera o usuário. PENDING, BURNED, ATTESTED, COMPLETED em cerca de cinco minutos; FAILED significa que nada se moveu.",
+      },
+    ],
+    reactFnsTitle: "Hook e valores usados",
+    reactFnsIntro:
+      "Todos vêm do hook usePollar(), a camada react construída sobre getClient().",
+    reactFns: [
+      {
+        fn: "usePollar()",
+        tag: "hook",
+        params:
+          "Sem argumentos. Chame no nível superior de um componente: ele lê o contexto do React, então precisa rodar durante o render.",
+        returns:
+          "PollarContextValue: toda a superfície do SDK, estado reativo, abridores de modais e getClient() para descer ao core.",
+      },
+      {
+        fn: "openBridgeModal(options?)",
+        tag: "sync",
+        params:
+          "options?: { fromChain?, toChain?, amount?, onSuccess? }. Um ponto de partida que o usuário pode mudar, nunca uma trava.",
+        returns:
+          "void: abre o modal pronto; onSuccess recebe a transferência concluída quando o USDC chega.",
+      },
+    ],
+  },
+
+  bridgeAbout: {
+    eyebrow: "Integração",
+    title: "Mova USDC entre redes",
+    tagline:
+      "O USDC do próprio usuário, de Stellar para Solana e de volta, com Circle CCTP V2.",
+    body: [
+      "Bridge move USDC da carteira do usuário em uma rede para a própria carteira dele em outra: Stellar, Solana e Polygon, em todas as direções. De Stellar para Solana o USDC é queimado na Stellar e a Circle cunha o mesmo valor na Solana.",
+      "Roda sobre o Cross-Chain Transfer Protocol V2 da Circle com a Standard Transfer, então a Circle não cobra nada e chega o mesmo que foi enviado. A Pollar paga as taxas de rede e cobra do app o preço do bridge.",
+      "Por baixo o fluxo é getBridgeConfig, quoteBridge, bridge e pollBridgeTransfer, tudo com @pollar/core, ou openBridgeModal para o fluxo inteiro em uma chamada. Veja a aba Implementation para a demo ao vivo e as chamadas exatas.",
+    ],
+    featuresTitle: "Como funciona",
+    features: [
+      {
+        title: "Stellar para Solana, e mais cinco direções",
+        desc: "Stellar, Solana e Polygon, nos dois sentidos. O app habilita as chains; cada usuário precisa de uma carteira nas duas pontas.",
+      },
+      {
+        title: "Todo tipo de carteira",
+        desc: "Uma carteira custodial queima na hora, uma externa assina o passo, uma co-assinada aprova no seu dispositivo.",
+      },
+      {
+        title: "Cerca de cinco minutos, acompanhados por você",
+        desc: "PENDING, BURNED, ATTESTED, COMPLETED. Se algo falhar depois da queima, a transferência fica HELD e a Pollar resolve.",
+      },
+      {
+        title: "Somente mainnet, somente USDC",
+        desc: "O CCTP não roda em testnet, então lá o modal avisa que não está disponível. Um destino Stellar precisa de trustline de USDC.",
+      },
+    ],
+    resourcesTitle: "Recursos",
+    cctpLabel: "Circle CCTP",
+    disclaimer:
+      "Os bridges rodam em mainnet com fundos reais. CCTP é um protocolo da Circle, todo o crédito ao time deles.",
   },
 
   swapAbout: {
