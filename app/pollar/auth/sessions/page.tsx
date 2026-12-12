@@ -42,10 +42,10 @@ export function SessionsButton() {
 
 export default function SessionsPage() {
   const { t } = useI18n();
-  const { openSessionsModal, isAuthenticated } = usePollar();
+  const { openSessionsModal, openCosignModal, isAuthenticated } = usePollar();
 
   return (
-    <div className="w-full max-w-5xl">
+    <div className="w-full max-w-5xl space-y-5">
       <SdkModalTab
         title={t.sessions.title}
         desc={t.sessions.desc}
@@ -70,6 +70,27 @@ export default function SessionsPage() {
           fns: t.sessions.reactFns,
         }}
       />
+
+      <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+        <div>
+          <p className="text-sm font-semibold text-foreground">
+            {t.sessions.cosignTitle}
+          </p>
+          <p className="text-sm text-muted mt-1 leading-relaxed">
+            {t.sessions.cosignBody}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCosignModal}
+          disabled={!isAuthenticated}
+          className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-40 transition-colors"
+        >
+          {isAuthenticated
+            ? t.sessions.cosignOpen
+            : t.common.connectWalletFirst}
+        </button>
+      </div>
     </div>
   );
 }

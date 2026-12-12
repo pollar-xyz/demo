@@ -816,6 +816,10 @@ export const en = {
   sessions: {
     title: "Sessions",
     desc: "Review the active sessions for the signed-in user, revoke a single device, or sign out everywhere. Pollar renders the list and actions inside a modal.",
+    cosignTitle: "Pending approvals",
+    cosignBody:
+      "A co-signed wallet waits for this device's vote on some changes, such as adding an account on a chain the app enabled later. openCosignModal() lists what is waiting and lets the user approve or reject it.",
+    cosignOpen: "Open pending approvals",
     open: "Open Sessions modal",
     note: "takes no arguments — it lists the current user's sessions and handles revocation.",
     reactDesc:
@@ -3478,6 +3482,10 @@ export const es: Dictionary = {
   sessions: {
     title: "Sesiones",
     desc: "Revisa las sesiones activas del usuario que inició sesión, revoca un dispositivo individual o cierra sesión en todas partes. Pollar renderiza la lista y las acciones dentro de un modal.",
+    cosignTitle: "Aprobaciones pendientes",
+    cosignBody:
+      "Una wallet co-firmada espera el voto de este dispositivo para algunos cambios, como añadir una cuenta en una chain que la app habilitó después. openCosignModal() lista lo que está esperando y deja aprobarlo o rechazarlo.",
+    cosignOpen: "Abrir aprobaciones pendientes",
     open: "Abrir modal de sesiones",
     note: "no recibe argumentos: lista las sesiones del usuario actual y gestiona la revocación.",
     reactDesc:
@@ -6143,6 +6151,10 @@ export const pt: Dictionary = {
   sessions: {
     title: "Sessões",
     desc: "Revise as sessões ativas do usuário conectado, revogue um único dispositivo ou encerre a sessão em todos os lugares. A Pollar renderiza a lista e as ações dentro de um modal.",
+    cosignTitle: "Aprovações pendentes",
+    cosignBody:
+      "Uma carteira co-assinada espera o voto deste dispositivo para algumas mudanças, como adicionar uma conta em uma chain que o app habilitou depois. openCosignModal() lista o que está esperando e permite aprovar ou rejeitar.",
+    cosignOpen: "Abrir aprovações pendentes",
     open: "Abrir modal de sessões",
     note: "não recebe argumentos — ele lista as sessões do usuário atual e cuida da revogação.",
     reactDesc:
