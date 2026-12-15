@@ -2074,9 +2074,9 @@ export const en = {
     desc: "Move USDC from the user's wallet on one network to their own wallet on another, by Circle CCTP V2. Stellar to Solana is one of the six directions. Pollar quotes, starts and follows the transfer inside a modal.",
     open: "Open Bridge modal (Stellar to Solana)",
     note: "opens on Stellar to Solana; the user can change the direction and the amount inside the modal.",
-    configTitle: "Mainnet only, between the chains your app enables",
+    configTitle: "Mainnet and testnet, between the chains your app enables",
     configBody:
-      "A direction is offered when both chains are enabled on the app and the user has a wallet on each. CCTP does not run on testnet: there getBridgeConfig() answers available: false with reason 'mainnet_only' and the modal says so. A Stellar destination needs a USDC trustline.",
+      "A direction is offered when both chains are enabled on the app and the user has a wallet on each. A Test mode app bridges Circle's testnet USDC between Stellar testnet, Solana devnet and Polygon Amoy. A Stellar destination needs a USDC trustline.",
     reactDesc:
       "One call opens the prebuilt modal: quote, start and follow the transfer until the USDC arrives.",
     coreDesc:
@@ -2164,8 +2164,8 @@ export const en = {
         desc: "PENDING, BURNED, ATTESTED, COMPLETED. If something fails after the burn, the transfer is HELD and Pollar resolves it.",
       },
       {
-        title: "Mainnet only, USDC only",
-        desc: "CCTP does not run on testnet, so the modal says it is unavailable there. A Stellar destination needs a USDC trustline.",
+        title: "USDC only, on mainnet and testnet",
+        desc: "On testnet the modal moves Circle's testnet USDC between Stellar testnet, Solana devnet and Polygon Amoy. A Stellar destination needs a USDC trustline.",
       },
     ],
     resourcesTitle: "Resources",
@@ -4745,9 +4745,9 @@ export const es: Dictionary = {
     desc: "Mueve USDC de la wallet del usuario en una red a su propia wallet en otra, con Circle CCTP V2. Stellar a Solana es una de las seis direcciones. Pollar cotiza, inicia y sigue la transferencia dentro de un modal.",
     open: "Abrir modal de Bridge (Stellar a Solana)",
     note: "abre en Stellar a Solana; el usuario puede cambiar la dirección y el monto dentro del modal.",
-    configTitle: "Solo mainnet, entre las chains que tu app habilita",
+    configTitle: "Mainnet y testnet, entre las chains que tu app habilita",
     configBody:
-      "Una dirección se ofrece cuando las dos chains están habilitadas en la app y el usuario tiene una wallet en cada una. CCTP no corre en testnet: ahí getBridgeConfig() responde available: false con reason 'mainnet_only' y el modal lo indica. Un destino Stellar necesita trustline de USDC.",
+      "Una dirección se ofrece cuando las dos chains están habilitadas en la app y el usuario tiene una wallet en cada una. Una app en Test mode mueve el USDC de testnet de Circle entre Stellar testnet, Solana devnet y Polygon Amoy. Un destino Stellar necesita trustline de USDC.",
     reactDesc:
       "Una llamada abre el modal prearmado: cotiza, inicia y sigue la transferencia hasta que llega el USDC.",
     coreDesc:
@@ -4835,8 +4835,8 @@ export const es: Dictionary = {
         desc: "PENDING, BURNED, ATTESTED, COMPLETED. Si algo falla después de la quema, la transferencia queda HELD y Pollar la resuelve.",
       },
       {
-        title: "Solo mainnet, solo USDC",
-        desc: "CCTP no corre en testnet, así que ahí el modal indica que no está disponible. Un destino Stellar necesita trustline de USDC.",
+        title: "Solo USDC, en mainnet y testnet",
+        desc: "En testnet el modal mueve el USDC de testnet de Circle entre Stellar testnet, Solana devnet y Polygon Amoy. Un destino Stellar necesita trustline de USDC.",
       },
     ],
     resourcesTitle: "Recursos",
@@ -7413,9 +7413,9 @@ export const pt: Dictionary = {
     desc: "Mova USDC da carteira do usuário em uma rede para a própria carteira dele em outra, com Circle CCTP V2. Stellar para Solana é uma das seis direções. A Pollar cota, inicia e acompanha a transferência dentro de um modal.",
     open: "Abrir modal de Bridge (Stellar para Solana)",
     note: "abre em Stellar para Solana; o usuário pode mudar a direção e o valor dentro do modal.",
-    configTitle: "Somente mainnet, entre as chains que seu app habilita",
+    configTitle: "Mainnet e testnet, entre as chains que seu app habilita",
     configBody:
-      "Uma direção é oferecida quando as duas chains estão habilitadas no app e o usuário tem uma carteira em cada uma. O CCTP não roda em testnet: lá getBridgeConfig() responde available: false com reason 'mainnet_only' e o modal avisa. Um destino Stellar precisa de trustline de USDC.",
+      "Uma direção é oferecida quando as duas chains estão habilitadas no app e o usuário tem uma carteira em cada uma. Um app em Test mode move o USDC de testnet da Circle entre Stellar testnet, Solana devnet e Polygon Amoy. Um destino Stellar precisa de trustline de USDC.",
     reactDesc:
       "Uma chamada abre o modal pronto: cota, inicia e acompanha a transferência até o USDC chegar.",
     coreDesc:
@@ -7503,8 +7503,8 @@ export const pt: Dictionary = {
         desc: "PENDING, BURNED, ATTESTED, COMPLETED. Se algo falhar depois da queima, a transferência fica HELD e a Pollar resolve.",
       },
       {
-        title: "Somente mainnet, somente USDC",
-        desc: "O CCTP não roda em testnet, então lá o modal avisa que não está disponível. Um destino Stellar precisa de trustline de USDC.",
+        title: "Somente USDC, em mainnet e testnet",
+        desc: "Em testnet o modal move o USDC de testnet da Circle entre Stellar testnet, Solana devnet e Polygon Amoy. Um destino Stellar precisa de trustline de USDC.",
       },
     ],
     resourcesTitle: "Recursos",
